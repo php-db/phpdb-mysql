@@ -5,9 +5,9 @@ declare(strict_types=1);
 namespace PhpDb\Mysql\Sql;
 
 use Override;
-use PhpDb\Sql\Dialect\ClauseRendererInterface;
 use PhpDb\Sql\Dialect\ColumnRendererInterface;
 use PhpDb\Sql\Dialect\DialectInterface;
+use PhpDb\Sql\Dialect\FixedClause;
 use PhpDb\Sql\Select;
 use PhpDb\Sql\SqlInterface;
 
@@ -17,21 +17,30 @@ use PhpDb\Sql\SqlInterface;
  */
 final class Dialect implements DialectInterface
 {
-    /** @var array<string, ClauseRendererInterface> */
-    private readonly array $selectRenderers;
+    /**
+     * MySQL has no OFFSET clause of its own, so an offset without a limit names the maximum
+     * unsigned bigint as the limit.
+     *
+     * @var array<string, FixedClause>
+     */
+    private readonly array $offsetWithoutLimit;
 
     private readonly ColumnRendererInterface $columnRenderer;
 
     public function __construct()
     {
-        $this->selectRenderers = [Select::LIMIT => new LimitRenderer()];
-        $this->columnRenderer  = new Ddl\ColumnOptionRenderer();
+        $this->offsetWithoutLimit = [Select::LIMIT => new FixedClause('LIMIT 18446744073709551615')];
+        $this->columnRenderer     = new Ddl\ColumnOptionRenderer();
     }
 
     #[Override]
     public function clauseRenderers(SqlInterface $statement): array
     {
-        return $statement instanceof Select ? $this->selectRenderers : [];
+        if ($statement instanceof Select && null === $statement->getLimit() && null !== $statement->getOffset()) {
+            return $this->offsetWithoutLimit;
+        }
+
+        return [];
     }
 
     #[Override]

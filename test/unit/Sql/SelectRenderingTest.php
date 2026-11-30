@@ -15,7 +15,6 @@ use PhpDb\Adapter\StatementContainerInterface;
 use PhpDb\Mysql\AdapterPlatform;
 use PhpDb\Mysql\Pdo\Driver;
 use PhpDb\Mysql\Sql\Dialect;
-use PhpDb\Mysql\Sql\LimitRenderer;
 use PhpDb\Sql\Predicate\In;
 use PhpDb\Sql\Select;
 use PHPUnit\Framework\Attributes\CoversMethod;
@@ -25,7 +24,6 @@ use PHPUnit\Framework\TestCase;
 
 #[Group('unit')]
 #[CoversMethod(Dialect::class, 'clauseRenderers')]
-#[CoversMethod(LimitRenderer::class, 'renderClause')]
 final class SelectRenderingTest extends TestCase
 {
     protected AdapterPlatform $platform;

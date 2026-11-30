@@ -16,7 +16,7 @@ use PhpDb\Sql\Ddl\Constraint;
 use PhpDb\Sql\Ddl\CreateTable;
 use PhpDb\Sql\Exception\InvalidArgumentException;
 use PhpDbTest\Mysql\Sql\Ddl\TestAsset\ColumnOptionMatrix;
-use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -26,7 +26,7 @@ use ValueError;
 use function sprintf;
 use function strtoupper;
 
-#[CoversMethod(ColumnOptionRenderer::class, 'renderColumn')]
+#[CoversClass(ColumnOptionRenderer::class)]
 #[CoversTrait(ColumnOptionTrait::class)]
 final class CreateTableTest extends TestCase
 {
@@ -84,6 +84,15 @@ final class CreateTableTest extends TestCase
             'storage statement terminator'      => ['storage', 'DISK; DROP TABLE users; --', StorageEnum::class],
             'storage unknown keyword'           => ['storage', 'TAPE', StorageEnum::class],
         ];
+    }
+
+    #[Test]
+    public function aColumnWithoutOptionsIsStandardSql(): void
+    {
+        $table = new CreateTable('test');
+        $table->addColumn(new Column\Integer('id'));
+
+        static::assertSame("CREATE TABLE `test` ( \n    `id` INTEGER NOT NULL \n)", $this->buildSql($table));
     }
 
     #[Test]

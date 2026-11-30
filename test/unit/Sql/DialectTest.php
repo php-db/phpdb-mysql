@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace PhpDbTest\Mysql\Sql;
 
+use Closure;
 use PhpDb\Mysql\Sql\Ddl\ColumnOptionRenderer;
 use PhpDb\Mysql\Sql\Dialect;
-use PhpDb\Mysql\Sql\LimitRenderer;
 use PhpDb\Sql\Ddl\AlterTable;
 use PhpDb\Sql\Ddl\CreateTable;
 use PhpDb\Sql\Ddl\DropTable;
@@ -21,23 +21,38 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
-use function array_keys;
+use function array_map;
+use function strval;
 
 #[Group('unit')]
 #[CoversClass(Dialect::class)]
 final class DialectTest extends TestCase
 {
-    /** @return array<string, array{SqlInterface}> */
+    /** @return array<string, array{Closure(): SqlInterface}> */
     public static function standardStatementProvider(): array
     {
         return [
-            'insert'       => [new Insert('test')],
-            'update'       => [new Update('test')],
-            'delete'       => [new Delete('test')],
-            'create table' => [new CreateTable('test')],
-            'alter table'  => [new AlterTable('test')],
-            'drop table'   => [new DropTable('test')],
+            'select with neither limit nor offset' => [static fn(): SqlInterface => new Select('test')],
+            'select with a limit only'             => [static fn(): SqlInterface => (new Select('test'))->limit(10)],
+            'select with a limit and an offset'    => [
+                static fn(): SqlInterface => (new Select('test'))->limit(10)
+                    ->offset(5),
+            ],
+            'insert'                               => [static fn(): SqlInterface => new Insert('test')],
+            'update'                               => [static fn(): SqlInterface => new Update('test')],
+            'delete'                               => [static fn(): SqlInterface => new Delete('test')],
+            'create table'                         => [static fn(): SqlInterface => new CreateTable('test')],
+            'alter table'                          => [static fn(): SqlInterface => new AlterTable('test')],
+            'drop table'                           => [static fn(): SqlInterface => new DropTable('test')],
         ];
+    }
+
+    #[Test]
+    public function namesTheMaximumLimitForASelectWithOnlyAnOffset(): void
+    {
+        $clauses = (new Dialect())->clauseRenderers((new Select('test'))->offset(5));
+
+        static::assertSame([Select::LIMIT => 'LIMIT 18446744073709551615'], array_map(strval(...), $clauses));
     }
 
     #[Test]
@@ -46,19 +61,11 @@ final class DialectTest extends TestCase
         static::assertInstanceOf(ColumnOptionRenderer::class, (new Dialect())->columnRenderer());
     }
 
+    /** @param Closure(): SqlInterface $statement */
     #[Test]
     #[DataProvider('standardStatementProvider')]
-    public function rendersNoClauseOfAnyOtherStatementItself(SqlInterface $statement): void
+    public function rendersNoClauseOfAnyOtherStatementItself(Closure $statement): void
     {
-        static::assertSame([], (new Dialect())->clauseRenderers($statement));
-    }
-
-    #[Test]
-    public function rendersOnlyTheLimitOfASelectItself(): void
-    {
-        $renderers = (new Dialect())->clauseRenderers(new Select('test'));
-
-        static::assertSame([Select::LIMIT], array_keys($renderers));
-        static::assertInstanceOf(LimitRenderer::class, $renderers[Select::LIMIT]);
+        static::assertSame([], (new Dialect())->clauseRenderers($statement()));
     }
 }

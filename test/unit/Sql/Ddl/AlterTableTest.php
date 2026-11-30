@@ -15,7 +15,7 @@ use PhpDb\Sql\Ddl\AlterTable;
 use PhpDb\Sql\Ddl\Column;
 use PhpDb\Sql\Exception\InvalidArgumentException;
 use PhpDbTest\Mysql\Sql\Ddl\TestAsset\ColumnOptionMatrix;
-use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -25,8 +25,7 @@ use ValueError;
 use function sprintf;
 use function strtoupper;
 
-#[CoversMethod(ColumnOptionRenderer::class, 'renderColumn')]
-#[CoversMethod(ColumnOptionRenderer::class, 'resolveAfterOption')]
+#[CoversClass(ColumnOptionRenderer::class)]
 #[CoversTrait(ColumnOptionTrait::class)]
 final class AlterTableTest extends TestCase
 {
