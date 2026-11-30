@@ -21,23 +21,17 @@ final class Dialect implements DialectInterface
      * MySQL has no OFFSET clause of its own, so an offset without a limit names the maximum
      * unsigned bigint as the limit.
      *
-     * @var array<string, FixedClause>
+     * @var array<string, FixedClause>|null
      */
-    private readonly array $offsetWithoutLimit;
+    private ?array $offsetWithoutLimit = null;
 
-    private readonly ColumnRendererInterface $columnRenderer;
-
-    public function __construct()
-    {
-        $this->offsetWithoutLimit = [Select::LIMIT => new FixedClause('LIMIT 18446744073709551615')];
-        $this->columnRenderer     = new Ddl\ColumnOptionRenderer();
-    }
+    private ?ColumnRendererInterface $columnRenderer = null;
 
     #[Override]
     public function clauseRenderers(SqlInterface $statement): array
     {
         if ($statement instanceof Select && null === $statement->getLimit() && null !== $statement->getOffset()) {
-            return $this->offsetWithoutLimit;
+            return $this->offsetWithoutLimit ??= [Select::LIMIT => new FixedClause('LIMIT 18446744073709551615')];
         }
 
         return [];
@@ -46,6 +40,6 @@ final class Dialect implements DialectInterface
     #[Override]
     public function columnRenderer(): ColumnRendererInterface
     {
-        return $this->columnRenderer;
+        return $this->columnRenderer ??= new Ddl\ColumnOptionRenderer();
     }
 }

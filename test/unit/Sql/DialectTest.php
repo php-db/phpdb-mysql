@@ -56,9 +56,13 @@ final class DialectTest extends TestCase
     }
 
     #[Test]
-    public function rendersColumnDefinitionsWithMysqlColumnOptions(): void
+    public function rendersColumnDefinitionsWithOneColumnOptionRenderer(): void
     {
-        static::assertInstanceOf(ColumnOptionRenderer::class, (new Dialect())->columnRenderer());
+        $dialect  = new Dialect();
+        $renderer = $dialect->columnRenderer();
+
+        static::assertInstanceOf(ColumnOptionRenderer::class, $renderer);
+        static::assertSame($renderer, $dialect->columnRenderer());
     }
 
     /** @param Closure(): SqlInterface $statement */
@@ -67,5 +71,16 @@ final class DialectTest extends TestCase
     public function rendersNoClauseOfAnyOtherStatementItself(Closure $statement): void
     {
         static::assertSame([], (new Dialect())->clauseRenderers($statement()));
+    }
+
+    #[Test]
+    public function reusesTheMaximumLimitClauseBetweenSelects(): void
+    {
+        $dialect = new Dialect();
+
+        static::assertSame(
+            $dialect->clauseRenderers((new Select('a'))->offset(1))[Select::LIMIT],
+            $dialect->clauseRenderers((new Select('b'))->offset(2))[Select::LIMIT],
+        );
     }
 }

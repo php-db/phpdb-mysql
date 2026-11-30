@@ -20,13 +20,8 @@ final class ColumnOptionRenderer implements ColumnRendererInterface
 {
     use ColumnOptionTrait;
 
-    /** @var Closure(string, mixed, PlatformInterface): ?string */
-    private readonly Closure $afterResolver;
-
-    public function __construct()
-    {
-        $this->afterResolver = self::resolveAfterOption(...);
-    }
+    /** @var (Closure(string, mixed, PlatformInterface): ?string)|null */
+    private ?Closure $afterResolver = null;
 
     private static function resolveAfterOption(string $option, mixed $value, PlatformInterface $platform): ?string
     {
@@ -54,7 +49,7 @@ final class ColumnOptionRenderer implements ColumnRendererInterface
             $standard,
             $options,
             $context->platform,
-            AlterTable::ADD_COLUMNS === $clause ? $this->afterResolver : null,
+            AlterTable::ADD_COLUMNS === $clause ? ($this->afterResolver ??= self::resolveAfterOption(...)) : null,
         );
     }
 }
