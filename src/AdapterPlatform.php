@@ -10,7 +10,7 @@ use PDO;
 use PhpDb\Adapter\Driver\DriverInterface;
 use PhpDb\Adapter\Exception;
 use PhpDb\Adapter\Platform\AbstractPlatform;
-use PhpDb\Sql\Platform\StatementFactoryInterface;
+use PhpDb\Sql\Dialect\DialectInterface;
 
 use function implode;
 use function str_replace;
@@ -34,6 +34,8 @@ final class AdapterPlatform extends AbstractPlatform
      */
     protected string $quoteIdentifierFragmentPattern = '/([^0-9,a-z,A-Z$_\-:])/i';
 
+    private ?Sql\Dialect $dialect = null;
+
     public function __construct(
         protected readonly DriverInterface|mysqli|PDO $driver,
     ) {}
@@ -42,18 +44,18 @@ final class AdapterPlatform extends AbstractPlatform
      * {@inheritDoc}
      */
     #[Override]
-    public function getName(): string
+    public function getDialect(): DialectInterface
     {
-        return self::PLATFORM_NAME;
+        return $this->dialect ??= new Sql\Dialect();
     }
 
     /**
      * {@inheritDoc}
      */
     #[Override]
-    public function getStatementFactory(): StatementFactoryInterface
+    public function getName(): string
     {
-        return new Sql\Platform();
+        return self::PLATFORM_NAME;
     }
 
     /**

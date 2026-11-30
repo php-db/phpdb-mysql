@@ -13,7 +13,7 @@ use PhpDb\Adapter\Driver\Pdo\Statement;
 use PhpDb\Adapter\Exception\RuntimeException;
 use PhpDb\Mysql\AdapterPlatform;
 use PhpDb\Mysql\Pdo\Driver;
-use PhpDb\Mysql\Sql\Platform;
+use PhpDb\Mysql\Sql\Dialect;
 use PHPUnit\Framework\Attributes\CoversMethod;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
@@ -22,7 +22,7 @@ use function sprintf;
 
 #[CoversMethod(AdapterPlatform::class, '__construct')]
 #[CoversMethod(AdapterPlatform::class, 'getName')]
-#[CoversMethod(AdapterPlatform::class, 'getStatementFactory')]
+#[CoversMethod(AdapterPlatform::class, 'getDialect')]
 #[CoversMethod(AdapterPlatform::class, 'quoteIdentifierChain')]
 #[CoversMethod(AdapterPlatform::class, 'quoteValue')]
 #[CoversMethod(AdapterPlatform::class, 'quoteTrustedValue')]
@@ -53,12 +53,6 @@ final class AdapterPlatformTest extends TestCase
     public function getQuoteValueSymbol(): void
     {
         static::assertSame("'", $this->platform->getQuoteValueSymbol());
-    }
-
-    #[Test]
-    public function getStatementFactory(): void
-    {
-        static::assertInstanceOf(Platform::class, $this->platform->getStatementFactory());
     }
 
     #[Test]
@@ -236,6 +230,15 @@ final class AdapterPlatformTest extends TestCase
         $platform = new AdapterPlatform($pdo);
 
         static::assertSame("'a''b'", $platform->quoteValue("a'b"));
+    }
+
+    #[Test]
+    public function rendersThroughOneMysqlDialectInstance(): void
+    {
+        $dialect = $this->platform->getDialect();
+
+        static::assertInstanceOf(Dialect::class, $dialect);
+        static::assertSame($dialect, $this->platform->getDialect());
     }
 
     /**

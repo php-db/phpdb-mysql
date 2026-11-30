@@ -8,9 +8,10 @@ use BackedEnum;
 use PDO;
 use PhpDb\Mysql\AdapterPlatform;
 use PhpDb\Mysql\Sql\ColumnFormatEnum;
-use PhpDb\Mysql\Sql\Ddl\AlterTable;
+use PhpDb\Mysql\Sql\Ddl\ColumnOptionRenderer;
 use PhpDb\Mysql\Sql\Ddl\ColumnOptionTrait;
 use PhpDb\Mysql\Sql\StorageEnum;
+use PhpDb\Sql\Ddl\AlterTable;
 use PhpDb\Sql\Ddl\Column;
 use PhpDb\Sql\Exception\InvalidArgumentException;
 use PhpDbTest\Mysql\Sql\Ddl\TestAsset\ColumnOptionMatrix;
@@ -24,9 +25,8 @@ use ValueError;
 use function sprintf;
 use function strtoupper;
 
-#[CoversMethod(AlterTable::class, 'processAddColumns')]
-#[CoversMethod(AlterTable::class, 'processChangeColumns')]
-#[CoversMethod(AlterTable::class, 'resolveAfterOption')]
+#[CoversMethod(ColumnOptionRenderer::class, 'renderColumn')]
+#[CoversMethod(ColumnOptionRenderer::class, 'resolveAfterOption')]
 #[CoversTrait(ColumnOptionTrait::class)]
 final class AlterTableTest extends TestCase
 {
