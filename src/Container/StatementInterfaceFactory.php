@@ -20,6 +20,8 @@ final class StatementInterfaceFactory
         string $requestedName,
         ?array $options = null,
     ): StatementInterface&Statement {
-        return new Statement(bufferResults: $options['buffer_results'] ?? false);
+        return new Statement(
+            bufferResults: $options['buffer_results'] ?? false,
+        );
     }
 }
