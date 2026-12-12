@@ -19,7 +19,7 @@ jobs:
     # come through here, whichever scope actually defines each one.
     secrets: inherit
     with:
-      php-versions: '["8.3", "8.4", "8.5"]'
+      php-versions: '["8.3", "8.4", "8.5", "8.6"]'
       run-integration: true
       # Seeded MySQL container for integration tests; DB seeding itself is
       # handled by the ListenerExtension PHPUnit bootstrap, not this workflow.
@@ -36,5 +36,5 @@ jobs:
       enable-codecov: true
       enable-infection: true
       # Canonical leg for coverage + mutation testing (highest supported PHP).
-      coverage-php-version: "8.5"
+      coverage-php-version: "8.6"
 
