@@ -20,6 +20,8 @@ final class PdoStatementFactory
         string $requestedName,
         ?array $options = null,
     ): StatementInterface&Statement {
-        return new Statement(options: $options);
+        return new Statement(
+            options: $options,
+        );
     }
 }
