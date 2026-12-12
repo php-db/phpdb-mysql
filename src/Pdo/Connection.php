@@ -37,6 +37,7 @@ final class Connection extends AbstractPdoConnection
      * @param array<string, mixed>|PDO $connectionParameters
      *
      * @throws Exception\InvalidArgumentException
+     * @throws PDOException When the driver name cannot be read from the resource.
      */
     public function __construct(
         PDO|array $connectionParameters,

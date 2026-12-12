@@ -21,6 +21,7 @@ use function array_intersect_key;
 use function extension_loaded;
 use function is_string;
 
+/** @implements DriverInterface<mysqli, mysqli_stmt, mysqli|mysqli_result|mysqli_stmt> */
 final class Driver implements DriverInterface, ProfilerAwareInterface
 {
     protected ?ProfilerInterface $profiler = null;

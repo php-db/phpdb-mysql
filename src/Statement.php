@@ -102,14 +102,8 @@ final class Statement implements StatementInterface, DriverAwareInterface, Profi
     }
 
     /**
-     * @phpstan-ignore method.childReturnType
-     *
      * @return mysqli_stmt
      */
-    // @mago-expect analysis:incompatible-return-type - StatementInterface::getResource() declares no
-    // native return type, only a legacy `resource|false|null` docblock; this class's $resource is
-    // always a genuine mysqli_stmt, so the narrower native return type here is a valid PHP covariant
-    // override, not a real incompatibility.
     #[Override]
     public function getResource(): mysqli_stmt
     {

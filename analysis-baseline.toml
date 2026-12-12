@@ -32,12 +32,6 @@ count = 1
 
 [[issues]]
 file = "src/Connection.php"
-code = "invalid-property-assignment-value"
-message = "Invalid type for property `$resource`: expected `mysqli`, but got `null`."
-count = 1
-
-[[issues]]
-file = "src/Connection.php"
 code = "mixed-argument"
 message = "Invalid argument type for argument #1 of `mysqli::options`: expected `int`, but found `mixed`."
 count = 1
@@ -63,32 +57,14 @@ count = 1
 [[issues]]
 file = "src/Connection.php"
 code = "mixed-argument"
-message = "Invalid argument type for argument #2 of `mysqli::real_connect`: expected `null|string`, but found `mixed`."
-count = 2
-
-[[issues]]
-file = "src/Connection.php"
-code = "mixed-argument"
 message = "Invalid argument type for argument #2 of `mysqli::ssl_set`: expected `null|string`, but found `nonnull`."
 count = 1
 
 [[issues]]
 file = "src/Connection.php"
 code = "mixed-argument"
-message = "Invalid argument type for argument #3 of `mysqli::real_connect`: expected `null|string`, but found `mixed`."
-count = 2
-
-[[issues]]
-file = "src/Connection.php"
-code = "mixed-argument"
 message = "Invalid argument type for argument #3 of `mysqli::ssl_set`: expected `null|string`, but found `nonnull`."
 count = 1
-
-[[issues]]
-file = "src/Connection.php"
-code = "mixed-argument"
-message = "Invalid argument type for argument #4 of `mysqli::real_connect`: expected `null|string`, but found `mixed`."
-count = 2
 
 [[issues]]
 file = "src/Connection.php"
@@ -106,7 +82,7 @@ count = 1
 file = "src/Connection.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
-count = 7
+count = 4
 
 [[issues]]
 file = "src/Connection.php"
@@ -123,7 +99,7 @@ count = 1
 [[issues]]
 file = "src/Connection.php"
 code = "mixed-return-statement"
-message = "Could not infer a precise return type for function `{closure:src/Connection.php:119:31}`. Saw type `nonnull`."
+message = "Could not infer a precise return type for function `{closure:src/Connection.php:107:31}`. Saw type `nonnull`."
 count = 1
 
 [[issues]]
@@ -135,20 +111,20 @@ count = 1
 [[issues]]
 file = "src/Connection.php"
 code = "possibly-undefined-string-array-index"
-message = "Possibly undefined array key `string('charset')` accessed on `array<array-key, mixed>`."
+message = "Possibly undefined array key `string('charset')` accessed on `array<string, mixed>`."
 count = 1
 
 [[issues]]
 file = "src/Connection.php"
 code = "possibly-undefined-string-array-index"
-message = "Possibly undefined array key `string('driver_options')` accessed on `array<array-key, mixed>`."
+message = "Possibly undefined array key `string('driver_options')` accessed on `array<string, mixed>`."
 count = 1
 
 [[issues]]
 file = "src/Connection.php"
-code = "redundant-condition"
-message = "This condition (type `true`) will always evaluate to true."
-count = 2
+code = "redundant-docblock-type"
+message = "Redundant docblock type for variable `$hostname`."
+count = 1
 
 [[issues]]
 file = "src/Container/ConnectionInterfaceFactory.php"
@@ -247,18 +223,6 @@ message = 'Invalid argument type for argument #1 of `PhpDb\Mysql\Statement::__co
 count = 1
 
 [[issues]]
-file = "src/Driver.php"
-code = "incompatible-parameter-type"
-message = 'Parameter `$resource` of `PhpDb\Mysql\Driver::createresult()` expects type `mysqli|mysqli_result|mysqli_stmt` but parent `PhpDb\Adapter\Driver\DriverInterface::createresult()` expects type `resource`'
-count = 1
-
-[[issues]]
-file = "src/Driver.php"
-code = "incompatible-parameter-type"
-message = 'Parameter `$sqlOrResource` of `PhpDb\Mysql\Driver::createstatement()` expects type `mysqli|mysqli_stmt|string` but parent `PhpDb\Adapter\Driver\DriverInterface::createstatement()` expects type `resource|string`'
-count = 1
-
-[[issues]]
 file = "src/Metadata/Source.php"
 code = "impossible-condition"
 message = "This condition (type `false`) will always evaluate to false."
@@ -272,8 +236,44 @@ count = 1
 
 [[issues]]
 file = "src/Metadata/Source.php"
+code = "invalid-argument"
+message = "Invalid argument type for argument #2 of `implode`: expected `array<array-key, Stringable|null|scalar>|null`, but found `non-empty-list<list{string('C'), string('CHARACTER_MAXIMUM_LENGTH')}|list{string('C'), string('CHARACTER_OCTET_LENGTH')}|list{string('C'), string('COLUMN_DEFAULT')}|list{string('C'), string('COLUMN_NAME')}|list{string('C'), string('COLUMN_TYPE')}|list{string('C'), string('DATA_TYPE')}|list{string('C'), string('IS_NULLABLE')}|list{string('C'), string('NUMERIC_PRECISION')}|list{string('C'), string('NUMERIC_SCALE')}|list{string('C'), string('ORDINAL_POSITION')}>`."
+count = 1
+
+[[issues]]
+file = "src/Metadata/Source.php"
+code = "invalid-argument"
+message = "Invalid argument type for argument #2 of `implode`: expected `array<array-key, Stringable|null|scalar>|null`, but found `non-empty-list<list{string('KCU'), string('COLUMN_NAME')}|list{string('KCU'), string('CONSTRAINT_NAME')}|list{string('KCU'), string('ORDINAL_POSITION')}|list{string('T'), string('TABLE_NAME')}>`."
+count = 1
+
+[[issues]]
+file = "src/Metadata/Source.php"
+code = "invalid-argument"
+message = "Invalid argument type for argument #2 of `implode`: expected `array<array-key, Stringable|null|scalar>|null`, but found `non-empty-list<list{string('KCU'), string('COLUMN_NAME')}|list{string('KCU'), string('REFERENCED_COLUMN_NAME')}|list{string('KCU'), string('REFERENCED_TABLE_NAME')}|list{string('KCU'), string('REFERENCED_TABLE_SCHEMA')}|list{string('RC'), string('DELETE_RULE')}|list{string('RC'), string('MATCH_OPTION')}|list{string('RC'), string('UPDATE_RULE')}|list{string('T'), string('TABLE_NAME')}|list{string('TC'), string('CONSTRAINT_NAME')}|list{string('TC'), string('CONSTRAINT_TYPE')}>`."
+count = 1
+
+[[issues]]
+file = "src/Metadata/Source.php"
+code = "invalid-argument"
+message = "Invalid argument type for argument #2 of `implode`: expected `array<array-key, Stringable|null|scalar>|null`, but found `non-empty-list<list{string('KCU'), string('REFERENCED_COLUMN_NAME')}|list{string('KCU'), string('REFERENCED_TABLE_NAME')}|list{string('KCU'), string('REFERENCED_TABLE_SCHEMA')}|list{string('RC'), string('CONSTRAINT_NAME')}|list{string('RC'), string('DELETE_RULE')}|list{string('RC'), string('TABLE_NAME')}|list{string('RC'), string('UPDATE_RULE')}>`."
+count = 1
+
+[[issues]]
+file = "src/Metadata/Source.php"
+code = "invalid-argument"
+message = "Invalid argument type for argument #2 of `implode`: expected `array<array-key, Stringable|null|scalar>|null`, but found `non-empty-list<list{string('T'), string('TABLE_NAME')}|list{string('T'), string('TABLE_TYPE')}|list{string('V'), string('CHECK_OPTION')}|list{string('V'), string('IS_UPDATABLE')}|list{string('V'), string('VIEW_DEFINITION')}>`."
+count = 1
+
+[[issues]]
+file = "src/Metadata/Source.php"
+code = "invalid-argument"
+message = "Invalid argument type for argument #2 of `implode`: expected `array<array-key, Stringable|null|scalar>|null`, but found `non-empty-list<list{string('TC'), string('CONSTRAINT_NAME')}|list{string('TC'), string('CONSTRAINT_TYPE')}|list{string('TC'), string('TABLE_NAME')}>`."
+count = 1
+
+[[issues]]
+file = "src/Metadata/Source.php"
 code = "invalid-property-assignment-value"
-message = "Invalid type for property `$data`: expected `array{'columns'?: array<string, array<string, array<string, array{'character_maximum_length': int|null|string, 'character_octet_length': int|null|string, 'column_default': bool|int|null|string, 'data_type': string, 'erratas': array<string, mixed>, 'is_nullable': bool|null, 'numeric_precision': int|null|string, 'numeric_scale': int|null|string, 'numeric_unsigned': bool|null, 'ordinal_position': int|null|string}>>>, 'constraint_keys'?: array<string, list<array{'column_name': string, 'constraint_name': string, 'ordinal_position': int, 'table_name': string}>>, 'constraint_references'?: array<string, list<array{'constraint_name': string, 'delete_rule': string, 'referenced_column_name': string, 'referenced_table_name': string, 'update_rule': string}>>, 'constraints'?: array<string, array<string, array<string, array{'check_clause'?: string, 'columns'?: list<string>, 'constraint_type'?: string, 'delete_rule'?: string, 'match_option'?: string, 'referenced_columns'?: list<string>, 'referenced_table_name'?: string, 'referenced_table_schema'?: string, 'update_rule'?: string}>>>, 'schemas'?: list<string>, 'table_names'?: array<string, array<string, array{'check_option'?: null|string, 'is_updatable'?: bool|null, 'table_type': string, 'view_definition'?: null|string}>>, 'triggers'?: array<string, array<string, array{'action_condition': null|string, 'action_order': string, 'action_orientation': string, 'action_reference_new_row': string, 'action_reference_new_table': null|string, 'action_reference_old_row': string, 'action_reference_old_table': null|string, 'action_statement': string, 'action_timing': string, 'created': DateTime|null, 'event_manipulation': string, 'event_object_catalog': string, 'event_object_schema': string, 'event_object_table': string}>>}`, but got `array{'columns'?: array<string, array<string, array<string, array{'character_maximum_length': int|null|string, 'character_octet_length': int|null|string, 'column_default': bool|int|null|string, 'data_type': string, 'erratas': array<string, mixed>, 'is_nullable': bool|null, 'numeric_precision': int|null|string, 'numeric_scale': int|null|string, 'numeric_unsigned': bool|null, 'ordinal_position': int|null|string}>>>, 'constraint_keys'?: array<string, list<array{'column_name': string, 'constraint_name': string, 'ordinal_position': int, 'table_name': string}>>, 'constraint_names': non-empty-list<list<array<string, mixed>>>, 'constraint_references'?: array<string, list<array{'constraint_name': string, 'delete_rule': string, 'referenced_column_name': string, 'referenced_table_name': string, 'update_rule': string}>>, 'constraints'?: array<string, array<string, array<string, array{'check_clause'?: string, 'columns'?: list<string>, 'constraint_type'?: string, 'delete_rule'?: string, 'match_option'?: string, 'referenced_columns'?: list<string>, 'referenced_table_name'?: string, 'referenced_table_schema'?: string, 'update_rule'?: string}>>>, 'schemas'?: list<string>, 'table_names'?: array<string, array<string, array{'check_option'?: null|string, 'is_updatable'?: bool|null, 'table_type': string, 'view_definition'?: null|string}>>, 'triggers'?: array<string, array<string, array{'action_condition': null|string, 'action_order': string, 'action_orientation': string, 'action_reference_new_row': string, 'action_reference_new_table': null|string, 'action_reference_old_row': string, 'action_reference_old_table': null|string, 'action_statement': string, 'action_timing': string, 'created': DateTime|null, 'event_manipulation': string, 'event_object_catalog': string, 'event_object_schema': string, 'event_object_table': string}>>}`."
+message = "Invalid type for property `$data`: expected `array{'columns'?: array<string, array<string, array<string, array{'character_maximum_length': int|null|string, 'character_octet_length': int|null|string, 'column_default': bool|int|null|string, 'data_type': string, 'erratas': array<string, mixed>, 'is_nullable': bool|null, 'numeric_precision': int|null|string, 'numeric_scale': int|null|string, 'numeric_unsigned': bool|null, 'ordinal_position': int|null|string}>>>, 'constraint_keys'?: array<string, list<array{'column_name': string, 'constraint_name': string, 'ordinal_position': int, 'table_name': string}>>, 'constraint_references'?: array<string, list<array{'constraint_name': string, 'delete_rule': string, 'referenced_column_name': string, 'referenced_table_name': string, 'update_rule': string}>>, 'constraints'?: array<string, array<string, array<string, array{'check_clause'?: string, 'columns'?: list<string>, 'constraint_type'?: string, 'delete_rule'?: string, 'match_option'?: string, 'referenced_columns'?: list<string>, 'referenced_table_name'?: string, 'referenced_table_schema'?: string, 'update_rule'?: string}>>>, 'schemas'?: list<string>, 'table_names'?: array<string, array<string, array{'check_option'?: null|string, 'is_updatable'?: bool|null, 'table_type': string, 'view_definition'?: null|string}>>, 'triggers'?: array<string, array<string, array{'action_condition': null|string, 'action_order': string, 'action_orientation': string, 'action_reference_new_row': string, 'action_reference_new_table': null|string, 'action_reference_old_row': string, 'action_reference_old_table': null|string, 'action_statement': string, 'action_timing': string, 'created': DateTime|null, 'event_manipulation': string, 'event_object_catalog': string, 'event_object_schema': string, 'event_object_table': string}>>}`, but got `array{'columns'?: array<string, array<string, array<string, array{'character_maximum_length': int|null|string, 'character_octet_length': int|null|string, 'column_default': bool|int|null|string, 'data_type': string, 'erratas': array<string, mixed>, 'is_nullable': bool|null, 'numeric_precision': int|null|string, 'numeric_scale': int|null|string, 'numeric_unsigned': bool|null, 'ordinal_position': int|null|string}>>>, 'constraint_keys'?: array<string, list<array{'column_name': string, 'constraint_name': string, 'ordinal_position': int, 'table_name': string}>>, 'constraint_names': non-empty-array<string, list<array<string, mixed>>>, 'constraint_references'?: array<string, list<array{'constraint_name': string, 'delete_rule': string, 'referenced_column_name': string, 'referenced_table_name': string, 'update_rule': string}>>, 'constraints'?: array<string, array<string, array<string, array{'check_clause'?: string, 'columns'?: list<string>, 'constraint_type'?: string, 'delete_rule'?: string, 'match_option'?: string, 'referenced_columns'?: list<string>, 'referenced_table_name'?: string, 'referenced_table_schema'?: string, 'update_rule'?: string}>>>, 'schemas'?: list<string>, 'table_names'?: array<string, array<string, array{'check_option'?: null|string, 'is_updatable'?: bool|null, 'table_type': string, 'view_definition'?: null|string}>>, 'triggers'?: array<string, array<string, array{'action_condition': null|string, 'action_order': string, 'action_orientation': string, 'action_reference_new_row': string, 'action_reference_new_table': null|string, 'action_reference_old_row': string, 'action_reference_old_table': null|string, 'action_statement': string, 'action_timing': string, 'created': DateTime|null, 'event_manipulation': string, 'event_object_catalog': string, 'event_object_schema': string, 'event_object_table': string}>>}`."
 count = 1
 
 [[issues]]
@@ -302,12 +302,6 @@ count = 1
 
 [[issues]]
 file = "src/Metadata/Source.php"
-code = "possibly-invalid-argument"
-message = "Possible argument type mismatch for argument #2 of `implode`: expected `array<array-key, Stringable|null|scalar>|null`, but possibly received `non-empty-list<void>`."
-count = 7
-
-[[issues]]
-file = "src/Metadata/Source.php"
 code = "possibly-null-argument"
 message = "Argument #2 of function `preg_match_all` is possibly `null`, but parameter type `string` does not accept it."
 count = 1
@@ -315,7 +309,7 @@ count = 1
 [[issues]]
 file = "src/Metadata/Source.php"
 code = "possibly-null-argument"
-message = "Argument #3 of function `str_replace` is possibly `null`, but parameter type `array<array-key, string>|string` does not accept it."
+message = "Argument #3 of function `str_replace` is possibly `null`, but parameter type `array<non-negative-int, Stringable|null|scalar>|string` does not accept it."
 count = 1
 
 [[issues]]
@@ -333,7 +327,7 @@ count = 1
 [[issues]]
 file = "src/Metadata/Source.php"
 code = "possibly-undefined-int-array-index"
-message = "Possibly undefined array index accessed on `list<array<array-key, string>>`."
+message = "Possibly undefined array key `int(1)` accessed on `array<array-key, list<string>>`."
 count = 1
 
 [[issues]]
@@ -357,7 +351,7 @@ count = 2
 [[issues]]
 file = "src/Metadata/Source.php"
 code = "redundant-comparison"
-message = "Redundant `!==` comparison: left-hand side is never identical to (always false for !==) right-hand side."
+message = "Redundant `!==` comparison: left-hand side is always identical to right-hand side."
 count = 1
 
 [[issues]]
@@ -365,12 +359,6 @@ file = "src/Metadata/Source.php"
 code = "redundant-null-coalesce"
 message = "Redundant null coalesce: left-hand side is always `null`."
 count = 1
-
-[[issues]]
-file = "src/Metadata/Source.php"
-code = "reference-constraint-violation"
-message = "Invalid assignment to by-reference parameter `$c`."
-count = 7
 
 [[issues]]
 file = "src/Metadata/Source.php"
@@ -382,12 +370,6 @@ count = 1
 file = "src/Pdo/Connection.php"
 code = "invalid-type-cast"
 message = "Casting `mixed` to `array`."
-count = 1
-
-[[issues]]
-file = "src/Pdo/Connection.php"
-code = "less-specific-argument"
-message = "Argument type mismatch for argument #1 of `strtolower`: expected `string`, but provided type `array-key` is less specific."
 count = 1
 
 [[issues]]
@@ -413,12 +395,6 @@ file = "src/Pdo/Connection.php"
 code = "mixed-assignment"
 message = "Assigning `mixed` type to a variable may lead to unexpected behavior."
 count = 3
-
-[[issues]]
-file = "src/Pdo/Driver.php"
-code = "incompatible-parameter-type"
-message = 'Parameter `$resource` of `PhpDb\Mysql\Pdo\Driver::createresult()` expects type `PDOStatement` but parent `PhpDb\Adapter\Driver\DriverInterface::createresult()` expects type `resource`'
-count = 1
 
 [[issues]]
 file = "src/Pdo/Driver.php"
