@@ -39,7 +39,6 @@ final class CreateTableDecorator extends CreateTable implements PlatformDecorato
             return null;
         }
 
-        /** @var PlatformInterface $platform */
         $platform = $adapterPlatform;
 
         $sqls = [];
