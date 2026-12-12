@@ -22,10 +22,11 @@ use function array_fill;
 use function call_user_func_array;
 use function count;
 
-// @mago-expect lint:cyclomatic-complexity
-// @mago-expect lint:kan-defect
-// @mago-expect lint:too-many-methods
-/** @implements Iterator<int, array<array-key, mixed>|null> */
+/**
+ * @implements Iterator<int, array<array-key, mixed>|null>
+ * @implements ResultInterface<mysqli|mysqli_result|mysqli_stmt>
+ * @mago-expect lint:cyclomatic-complexity, lint:kan-defect, lint:too-many-methods
+ */
 final class Result implements Iterator, ResultInterface
 {
     protected mysqli|mysqli_result|mysqli_stmt $resource;
@@ -53,7 +54,6 @@ final class Result implements Iterator, ResultInterface
 
     /**
      * {@inheritDoc}
-     *
      * @throws Exception\RuntimeException
      */
     #[Override]
@@ -93,7 +93,6 @@ final class Result implements Iterator, ResultInterface
      * Current
      *
      * @throws PhpDbExceptionInterface
-     *
      * @return array<array-key, mixed>|null
      */
     #[ReturnTypeWillChange]
@@ -146,7 +145,6 @@ final class Result implements Iterator, ResultInterface
 
     /**
      * {@inheritDoc}
-     *
      * @throws Exception\RuntimeException When isQueryResult() is false.
      * @throws \Exception If the seeded result set rejects this result as its data source.
      */
@@ -279,7 +277,6 @@ final class Result implements Iterator, ResultInterface
      * Valid
      *
      * @throws PhpDbExceptionInterface
-     *
      * @return bool
      */
     #[ReturnTypeWillChange]
@@ -304,7 +301,6 @@ final class Result implements Iterator, ResultInterface
      * get data out.  These values have to be references:
      *
      * @see http://php.net/manual/en/mysqli-stmt.bind-result.php
-     *
      * @throws Exception\RuntimeException
      */
     protected function loadDataFromMysqliStatement(): bool

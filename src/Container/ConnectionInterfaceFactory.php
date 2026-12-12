@@ -16,9 +16,7 @@ final class ConnectionInterfaceFactory
 {
     /**
      * @param array<string, mixed>|null $options
-     *
      * @throws PhpDbExceptionInterface
-     *
      * @mago-expect analysis:unused-parameter
      */
     public function __invoke(

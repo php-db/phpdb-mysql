@@ -26,24 +26,21 @@ use function strtoupper;
 use const MYSQLI_CLIENT_SSL;
 use const MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
 
-// @mago-expect lint:cyclomatic-complexity
-// @mago-expect lint:kan-defect
-// @mago-expect lint:too-many-methods
-// @mago-expect analysis:class-must-be-final
+/**
+ * @extends AbstractConnection<mysqli>
+ * @mago-expect lint:cyclomatic-complexity, lint:kan-defect, lint:too-many-methods
+ * @mago-expect analysis:class-must-be-final
+ */
 class Connection extends AbstractConnection implements DriverAwareInterface
 {
     protected ?DriverInterface $driver = null;
 
     protected ?string $driverName = null;
 
-    /** @var mysqli */
-    protected $resource;
-
     /**
      * Constructor
      *
      * @param array<string, mixed>|mysqli|null $connectionInfo
-     *
      * @throws InvalidArgumentException
      */
     public function __construct(
@@ -64,17 +61,12 @@ class Connection extends AbstractConnection implements DriverAwareInterface
 
     /**
      * @inheritDoc
-     *
      * @throws PhpDbExceptionInterface
      */
     #[Override]
     public function beginTransaction(): ConnectionInterface
     {
-        if (! $this->isConnected()) {
-            $this->connect();
-        }
-
-        $this->resource->autocommit(false);
+        $this->getConnectedResource()->autocommit(false);
         $this->inTransaction = true;
 
         return $this;
@@ -82,29 +74,25 @@ class Connection extends AbstractConnection implements DriverAwareInterface
 
     /**
      * @inheritDoc
-     *
      * @throws PhpDbExceptionInterface
      */
     #[Override]
     public function commit(): ConnectionInterface
     {
-        if (! $this->isConnected()) {
-            $this->connect();
-        }
+        $resource = $this->getConnectedResource();
 
-        $this->resource->commit();
+        $resource->commit();
         $this->inTransaction = false;
-        $this->resource->autocommit(true);
+        $resource->autocommit(true);
 
         return $this;
     }
 
     /**
      * @inheritDoc
-     *
      * @throws PhpDbExceptionInterface
+     * @mago-expect lint:halstead
      */
-    // @mago-expect lint:halstead
     #[Override]
     public function connect(): ConnectionInterface
     {
@@ -207,51 +195,41 @@ class Connection extends AbstractConnection implements DriverAwareInterface
 
     /**
      * {@inheritDoc}
-     *
      * @throws PhpDbExceptionInterface
      */
     #[Override]
     public function execute(string $sql): ?ResultInterface
     {
-        if (! $this->isConnected()) {
-            $this->connect();
-        }
+        $resource = $this->getConnectedResource();
 
         $this->profiler?->profilerStart($sql);
 
-        $resultResource = $this->resource->query($sql);
+        $resultResource = $resource->query($sql);
 
         $this->profiler?->profilerFinish();
 
         // if the returnValue is something other than a mysqli_result, bypass wrapping it
         if (false === $resultResource) {
-            throw new Exception\InvalidQueryException($this->resource->error);
+            throw new Exception\InvalidQueryException($resource->error);
         }
 
         if (null === $this->driver) {
             throw new Exception\RuntimeException('Cannot execute without a driver; call setDriver() first.');
         }
 
-        // @mago-expect analysis:invalid-argument - DriverInterface::createResult() is documented with a
-        // generic `resource` type to stay valid across every RDBMS platform (see php-db/phpdb#170 for a
-        // proposed @template-based fix); this class always passes real mysqli|mysqli_result objects, which
-        // is correct for this concrete implementation.
-        return $this->driver->createResult(true === $resultResource ? $this->resource : $resultResource);
+        return $this->driver->createResult(true === $resultResource ? $resource : $resultResource);
     }
 
     /**
      * @inheritDoc
-     *
      * @throws PhpDbExceptionInterface
      */
     #[Override]
     public function getCurrentSchema(): string|false
     {
-        if (! $this->isConnected()) {
-            $this->connect();
-        }
+        $resource = $this->getConnectedResource();
 
-        $result = $this->resource->query('SELECT DATABASE()');
+        $result = $resource->query('SELECT DATABASE()');
         if (! $result instanceof mysqli_result) {
             throw new Exception\RuntimeException('Failed to query current schema');
         }
@@ -259,7 +237,7 @@ class Connection extends AbstractConnection implements DriverAwareInterface
         $r = $result->fetch_row();
         // @codeCoverageIgnoreStart
         if (false === $r) {
-            throw new Exception\RuntimeException($this->resource->error);
+            throw new Exception\RuntimeException($resource->error);
         }
         // @codeCoverageIgnoreEnd
 
@@ -275,7 +253,10 @@ class Connection extends AbstractConnection implements DriverAwareInterface
     #[Override]
     public function getLastGeneratedValue(?string $name = null): string|int|false|null
     {
-        return $this->resource->insert_id;
+        /** @var mysqli $resource */
+        $resource = $this->resource;
+
+        return $resource->insert_id;
     }
 
     /** @inheritDoc */
@@ -287,7 +268,6 @@ class Connection extends AbstractConnection implements DriverAwareInterface
 
     /**
      * @inheritDoc
-     *
      * @throws PhpDbExceptionInterface
      */
     #[Override]
@@ -301,8 +281,9 @@ class Connection extends AbstractConnection implements DriverAwareInterface
             throw new Exception\RuntimeException('Must call beginTransaction() before you can rollback.');
         }
 
-        $this->resource->rollback();
-        $this->resource->autocommit(true);
+        $resource = $this->getConnectedResource();
+        $resource->rollback();
+        $resource->autocommit(true);
         $this->inTransaction = false;
 
         return $this;
@@ -338,5 +319,19 @@ class Connection extends AbstractConnection implements DriverAwareInterface
     protected function createResource(): mysqli
     {
         return new mysqli();
+    }
+
+    /**
+     * Connect if needed and return the native handle.
+     *
+     * @throws PhpDbExceptionInterface
+     */
+    private function getConnectedResource(): mysqli
+    {
+        if (! $this->isConnected()) {
+            $this->connect();
+        }
+
+        return $this->resource ?? throw new Exception\RuntimeException('Connecting did not produce a mysqli handle.');
     }
 }

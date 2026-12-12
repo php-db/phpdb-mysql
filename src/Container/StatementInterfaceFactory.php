@@ -12,7 +12,6 @@ final class StatementInterfaceFactory
 {
     /**
      * @param array<string, mixed>|null $options
-     *
      * @mago-expect analysis:unused-parameter
      */
     public function __invoke(

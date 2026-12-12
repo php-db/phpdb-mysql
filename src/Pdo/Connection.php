@@ -35,8 +35,8 @@ final class Connection extends AbstractPdoConnection
      * Constructor
      *
      * @param array<string, mixed>|PDO $connectionParameters
-     *
      * @throws Exception\InvalidArgumentException
+     * @throws PDOException When the driver name cannot be read from the resource.
      */
     public function __construct(
         PDO|array $connectionParameters,
@@ -52,11 +52,10 @@ final class Connection extends AbstractPdoConnection
 
     /**
      * {@inheritDoc}
-     *
      * @throws Exception\InvalidConnectionParametersException
      * @throws Exception\RuntimeException
+     * @mago-expect lint:halstead
      */
-    // @mago-expect lint:halstead
     #[Override]
     public function connect(): ConnectionInterface
     {
@@ -143,7 +142,6 @@ final class Connection extends AbstractPdoConnection
 
     /**
      * {@inheritDoc}
-     *
      * @throws PhpDbExceptionInterface
      * @throws PDOException
      */
