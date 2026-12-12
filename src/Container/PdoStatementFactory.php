@@ -12,7 +12,6 @@ final class PdoStatementFactory
 {
     /**
      * @param array<string, mixed>|null $options
-     *
      * @mago-expect analysis:unused-parameter
      */
     public function __invoke(
@@ -20,6 +19,8 @@ final class PdoStatementFactory
         string $requestedName,
         ?array $options = null,
     ): StatementInterface&Statement {
-        return new Statement(options: $options);
+        return new Statement(
+            options: $options,
+        );
     }
 }

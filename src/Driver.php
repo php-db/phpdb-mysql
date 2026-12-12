@@ -21,6 +21,7 @@ use function array_intersect_key;
 use function extension_loaded;
 use function is_string;
 
+/** @implements DriverInterface<mysqli, mysqli_stmt, mysqli|mysqli_result|mysqli_stmt> */
 final class Driver implements DriverInterface, ProfilerAwareInterface
 {
     protected ?ProfilerInterface $profiler = null;
@@ -32,7 +33,6 @@ final class Driver implements DriverInterface, ProfilerAwareInterface
 
     /**
      * @param array<string, mixed> $options
-     *
      * @throws PhpDbExceptionInterface
      */
     public function __construct(
@@ -78,8 +78,7 @@ final class Driver implements DriverInterface, ProfilerAwareInterface
     /**
      * Create statement
      *
-     * @param mysqli|mysqli_stmt|string $sqlOrResource
-     *
+     * @param mysqli_stmt|string|null $sqlOrResource A prepared mysqli_stmt to wrap, or the SQL to prepare
      * @throws PhpDbExceptionInterface
      */
     #[Override]

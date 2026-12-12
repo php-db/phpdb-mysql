@@ -236,7 +236,13 @@ final class StatementResultTest extends TestCase
         $victim = $this->createMysqli();
         $killer = $this->createMysqli();
 
-        $driver = new Driver(new Connection($victim), new Statement(bufferResults: false), new Result());
+        $driver = new Driver(
+            new Connection($victim),
+            new Statement(
+                bufferResults: false,
+            ),
+            new Result(),
+        );
         $result = $driver->createStatement(
             "SELECT REPEAT('x', 65536) AS filler FROM test t1 JOIN test t2 JOIN test t3 JOIN test t4",
         )
@@ -519,7 +525,9 @@ final class StatementResultTest extends TestCase
     {
         return new Driver(
             new Connection($this->createMysqli()),
-            new Statement(bufferResults: $bufferResults),
+            new Statement(
+                bufferResults: $bufferResults,
+            ),
             new Result(),
         );
     }

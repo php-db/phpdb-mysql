@@ -14,6 +14,7 @@ use PhpDb\Adapter\Driver\PdoConnectionInterface;
 use PhpDb\Adapter\Driver\PdoDriverAwareInterface;
 use PhpDb\Adapter\Driver\ResultInterface;
 use PhpDb\Adapter\Driver\StatementInterface;
+use PhpDb\Adapter\Exception;
 use PhpDb\Adapter\Profiler\ProfilerInterface;
 
 final class Driver extends AbstractPdo
@@ -22,8 +23,8 @@ final class Driver extends AbstractPdo
 
     /**
      * @param array<string, mixed> $features
+     * @mago-expect analysis:unused-parameter
      */
-    // @mago-expect analysis:unused-parameter
     public function __construct(
         (PdoConnectionInterface&PdoDriverAwareInterface)|PDO $connection,
         StatementInterface&PdoDriverAwareInterface $statementPrototype = new Statement(),
@@ -43,6 +44,7 @@ final class Driver extends AbstractPdo
 
     /**
      * @param PDOStatement $resource
+     * @throws Exception\RuntimeException When the connection is a bare PDO instance.
      */
     #[Override]
     public function createResult($resource): ResultInterface

@@ -39,11 +39,9 @@ use function uksort;
  * declare.
  *
  * @see https://dev.mysql.com/doc/refman/8.4/en/create-table.html
- *
  * @internal
+ * @mago-expect lint:cyclomatic-complexity, lint:kan-defect
  */
-// @mago-expect lint:cyclomatic-complexity
-// @mago-expect lint:kan-defect
 trait ColumnOptionTrait
 {
     private const string NAME_PATTERN = '/^[A-Za-z0-9_]+$/';
@@ -90,11 +88,11 @@ trait ColumnOptionTrait
                 switch ($needle) {
                     case 'REFERENCES':
                         $insertStart[2] ??= $insertPos;
-                    // no break
+                        // no break
                     case 'PRIMARY':
                     case 'UNIQUE':
                         $insertStart[1] ??= $insertPos;
-                    // no break
+                        // no break
                     default:
                         $insertStart[0] ??= $insertPos;
                 }

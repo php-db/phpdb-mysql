@@ -12,7 +12,6 @@ final class StatementInterfaceFactory
 {
     /**
      * @param array<string, mixed>|null $options
-     *
      * @mago-expect analysis:unused-parameter
      */
     public function __invoke(
@@ -20,6 +19,8 @@ final class StatementInterfaceFactory
         string $requestedName,
         ?array $options = null,
     ): StatementInterface&Statement {
-        return new Statement(bufferResults: $options['buffer_results'] ?? false);
+        return new Statement(
+            bufferResults: $options['buffer_results'] ?? false,
+        );
     }
 }

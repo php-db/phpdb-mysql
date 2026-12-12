@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace PhpDb\Mysql\Container;
 
+use PDOException;
 use PhpDb\Adapter\Driver\PdoConnectionInterface;
 use PhpDb\Adapter\Exception\InvalidConnectionParametersException;
 use PhpDb\Exception\ExceptionInterface as PhpDbExceptionInterface;
@@ -16,9 +17,8 @@ final class PdoConnectionInterfaceFactory
 {
     /**
      * @param array<string, mixed>|null $options
-     *
      * @throws PhpDbExceptionInterface
-     *
+     * @throws PDOException When the driver name cannot be read from the resource.
      * @mago-expect analysis:unused-parameter
      */
     public function __invoke(

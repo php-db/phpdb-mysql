@@ -22,8 +22,7 @@ use function str_replace;
 use const CASE_LOWER;
 use const PREG_PATTERN_ORDER;
 
-// @mago-expect lint:cyclomatic-complexity
-// @mago-expect lint:kan-defect
+// @mago-expect lint:cyclomatic-complexity, lint:kan-defect
 final class Source extends AbstractSource
 {
     // @mago-expect lint:halstead
