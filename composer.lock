@@ -262,12 +262,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-db/phpdb.git",
-                "reference": "0c4ed091d5895168d80faa34f851b4dbc295dc4f"
+                "reference": "cddbd47d2b8d43656aa038b87dc3361da1b41ff2"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-db/phpdb/zipball/0c4ed091d5895168d80faa34f851b4dbc295dc4f",
-                "reference": "0c4ed091d5895168d80faa34f851b4dbc295dc4f",
+                "url": "https://api.github.com/repos/php-db/phpdb/zipball/cddbd47d2b8d43656aa038b87dc3361da1b41ff2",
+                "reference": "cddbd47d2b8d43656aa038b87dc3361da1b41ff2",
                 "shasum": ""
             },
             "require": {
@@ -321,7 +321,8 @@
                 "issues": "https://github.com/php-db/phpdb/issues",
                 "source": "https://github.com/php-db/phpdb"
             },
-            "time": "2026-10-08T01:29:57+00:00"
+            "time": "2026-12-07T00:12:12+00:00",
+            "published-time": "2026-12-07T00:12:19+00:00"
         },
         {
             "name": "psr/container",
@@ -4499,5 +4500,5 @@
     "platform-overrides": {
         "php": "8.3.99"
     },
-    "plugin-api-version": "2.9.0"
+    "plugin-api-version": "2.11.0"
 }
