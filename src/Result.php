@@ -270,7 +270,11 @@ final class Result implements Iterator, ResultInterface
             throw new Exception\RuntimeException('Cannot rewind a result that is not a query result');
         }
 
-        $this->resource->data_seek(0); // works for both mysqli_result & mysqli_stmt
+        // An unbuffered statement has no stored result set, and PHP 8.6 throws when data_seek() is called on one.
+        if (0 !== $this->position) {
+            $this->resource->data_seek(0); // works for both mysqli_result & mysqli_stmt
+        }
+
         $this->currentComplete = false;
         $this->position        = 0;
     }
