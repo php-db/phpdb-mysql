@@ -27,9 +27,8 @@ use const MYSQLI_CLIENT_SSL;
 use const MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
 
 /**
+ * @api
  * @extends AbstractConnection<mysqli>
- * @mago-expect lint:cyclomatic-complexity, lint:kan-defect, lint:too-many-methods
- * @mago-expect analysis:class-must-be-final
  */
 class Connection extends AbstractConnection implements DriverAwareInterface
 {

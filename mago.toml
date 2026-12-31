@@ -6,6 +6,15 @@ php-version = "8.3.0"
 paths = ["src", "test"]
 includes = ["vendor"]
 
+[linter.rules]
+# cyclomatic-complexity and kan-defect are disabled pending the 2.0 rewrite: the scores
+# reflect the size of the public API and the driver's parameter handling rather than a
+# defect. too-many-methods is disabled for the same reason and keeps the shared qa-tools
+# exclusion list for when the rule is re-enabled.
+cyclomatic-complexity = { enabled = false }
+kan-defect = { enabled = false }
+too-many-methods = { enabled = false, exclude = ["test/"] }
+
 [analyzer]
 baseline = "analysis-baseline.toml"
 
