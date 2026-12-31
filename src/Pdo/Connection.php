@@ -22,7 +22,6 @@ use function preg_match;
 use function sprintf;
 use function strtolower;
 
-// @mago-expect lint:cyclomatic-complexity
 final class Connection extends AbstractPdoConnection
 {
     // @mago-expect analysis:write-only-property - read by the parent's final AbstractPdoConnection::getDsn()

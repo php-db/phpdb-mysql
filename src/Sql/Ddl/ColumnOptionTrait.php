@@ -42,8 +42,6 @@ use function uksort;
  *
  * @internal
  */
-// @mago-expect lint:cyclomatic-complexity
-// @mago-expect lint:kan-defect
 trait ColumnOptionTrait
 {
     private const string NAME_PATTERN = '/^[A-Za-z0-9_]+$/';

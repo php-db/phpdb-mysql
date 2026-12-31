@@ -22,9 +22,6 @@ use function array_fill;
 use function call_user_func_array;
 use function count;
 
-// @mago-expect lint:cyclomatic-complexity
-// @mago-expect lint:kan-defect
-// @mago-expect lint:too-many-methods
 /** @implements Iterator<int, array<array-key, mixed>|null> */
 final class Result implements Iterator, ResultInterface
 {
