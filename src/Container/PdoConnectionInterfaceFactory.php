@@ -32,7 +32,7 @@ final class PdoConnectionInterfaceFactory
         if (! is_array($conn) || [] === $conn) {
             throw new InvalidConnectionParametersException(
                 'Connection configuration must be an array of parameters passed via $options["connection"]',
-                $conn,
+                is_array($conn) ? $conn : [],
             );
         }
 

@@ -7,26 +7,34 @@ namespace PhpDbTest\Mysql;
 use Exception;
 use mysqli;
 use Override;
+use PhpDb\Adapter\Exception\InvalidArgumentException;
+use PhpDb\Adapter\Exception\InvalidConnectionParametersException;
 use PhpDb\Adapter\Exception\RuntimeException;
 use PhpDb\Mysql\Connection;
 use PhpDb\Mysql\Driver;
 use PhpDb\Mysql\Result;
 use PhpDb\Mysql\Statement;
 use PHPUnit\Framework\Attributes\CoversMethod;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 use TypeError;
 
+use function str_repeat;
+
 use const MYSQLI_CLIENT_SSL;
 use const MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
+use const MYSQLI_OPT_LOCAL_INFILE;
 
 #[RequiresPhpExtension('mysqli')]
 #[CoversMethod(Connection::class, 'setDriver')]
 #[CoversMethod(Connection::class, 'connect')]
 #[CoversMethod(Connection::class, 'execute')]
 #[CoversMethod(Connection::class, 'rollback')]
+#[CoversMethod(Connection::class, 'resolveCharset')]
+#[CoversMethod(Connection::class, 'resolveDriverOptions')]
 final class ConnectionTest extends TestCase
 {
     // fake test-only credential, not a real secret
@@ -34,6 +42,61 @@ final class ConnectionTest extends TestCase
     private const string TEST_PASSWORD = '1234';
 
     protected Connection $connection;
+
+    /** @return array<string, array{string}> */
+    public static function invalidCharsetProvider(): array
+    {
+        return [
+            'appended sql statement' => ['utf8mb4; SET NAMES gbk'],
+            'trailing newline'       => ["utf8mb4\n"],
+            'leading space'          => [' utf8mb4'],
+            'trailing space'         => ['utf8mb4 '],
+            'hyphen'                 => ['utf8-mb4'],
+            'dot'                    => ['utf8.mb4'],
+            'nul byte'               => ["utf8mb4\x00"],
+            'non-ascii characters'   => ['ｕtf8mb4'],
+            'longer than 64 chars'   => [str_repeat(
+                string: 'a',
+                times: 65,
+            )],
+        ];
+    }
+
+    /** @return array<string, array{string}> */
+    public static function validCharsetProvider(): array
+    {
+        return [
+            'utf8mb4'              => ['utf8mb4'],
+            'uppercase'            => ['UTF8MB4'],
+            'collation style name' => ['utf8mb4_0900_ai_ci'],
+            'latin1'               => ['latin1'],
+            'gbk'                  => ['gbk'],
+        ];
+    }
+
+    #[Test]
+    public function booleanDriverOptionValueIsCastToInteger(): void
+    {
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->once())
+            ->method('options')
+            ->with(MYSQLI_OPT_LOCAL_INFILE, 1);
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'       => 'localhost',
+                'username'       => 'superuser',
+                'password'       => self::TEST_PASSWORD,
+                'database'       => 'main',
+                'port'           => 123,
+                'driver_options' => ['MYSQLI_OPT_LOCAL_INFILE' => true],
+            ],
+        );
+
+        $connection->connect();
+    }
 
     #[Test]
     public function connectionFails(): void
@@ -49,6 +112,61 @@ final class ConnectionTest extends TestCase
         $this->expectExceptionMessage(
             'Exception::__construct(): Argument #1 ($message) must be of type string, null given',
         );
+        $connection->connect();
+    }
+
+    #[Test]
+    public function driverOptionNameResolvingToNonIntegerConstantIsIgnored(): void
+    {
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->never())->method('options');
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'       => 'localhost',
+                'username'       => 'superuser',
+                'password'       => self::TEST_PASSWORD,
+                'database'       => 'main',
+                'port'           => 123,
+                'driver_options' => ['PHP_VERSION' => 1],
+            ],
+        );
+
+        $connection->connect();
+    }
+
+    #[Test]
+    public function driverOptionsNotAnArrayThrows(): void
+    {
+        $connection = new Connection(['driver_options' => 'not-an-array']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The driver_options connection parameter must be an array');
+
+        $connection->connect();
+    }
+
+    #[Test]
+    public function driverOptionWithUnsupportedValueTypeIsIgnored(): void
+    {
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->never())->method('options');
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'       => 'localhost',
+                'username'       => 'superuser',
+                'password'       => self::TEST_PASSWORD,
+                'database'       => 'main',
+                'port'           => 123,
+                'driver_options' => ['MYSQLI_OPT_LOCAL_INFILE' => ['nested']],
+            ],
+        );
+
         $connection->connect();
     }
 
@@ -70,6 +188,22 @@ final class ConnectionTest extends TestCase
     {
         $this->connection->setConnectionParameters(['foo' => 'bar']);
         static::assertEquals(['foo' => 'bar'], $this->connection->getConnectionParameters());
+    }
+
+    #[Test]
+    #[DataProvider('invalidCharsetProvider')]
+    public function invalidCharsetIsRejectedBeforeConnecting(string $charset): void
+    {
+        $connection = $this->getMockBuilder(Connection::class)
+            ->onlyMethods(['createResource'])
+            ->setConstructorArgs([['charset' => $charset]])
+            ->getMock();
+        $connection->expects($this->never())->method('createResource');
+
+        $this->expectException(InvalidConnectionParametersException::class);
+        $this->expectExceptionMessage('The "charset" connection parameter contains invalid characters');
+
+        $connection->connect();
     }
 
     #[Test]
@@ -149,6 +283,31 @@ final class ConnectionTest extends TestCase
                 'driver_options' => [
                     MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT => true,
                 ],
+            ],
+        );
+
+        $connection->connect();
+    }
+
+    #[Test]
+    #[DataProvider('validCharsetProvider')]
+    public function validCharsetIsAppliedToTheConnection(string $charset): void
+    {
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->once())
+            ->method('set_charset')
+            ->with($charset);
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname' => 'localhost',
+                'username' => 'superuser',
+                'password' => self::TEST_PASSWORD,
+                'database' => 'main',
+                'port'     => 123,
+                'charset'  => $charset,
             ],
         );
 

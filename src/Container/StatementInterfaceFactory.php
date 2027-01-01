@@ -11,7 +11,18 @@ use Psr\Container\ContainerInterface;
 final class StatementInterfaceFactory
 {
     /**
-     * @param array<string, mixed>|null $options
+     * @param array{
+     *     buffer_results?: bool,
+     *     ...<string, mixed>
+     * }|null $options
+     * @phpstan-param array{
+     *     buffer_results?: bool,
+     *     ...<string, mixed>
+     * }|null $options
+     * @psalm-param array{
+     *     buffer_results?: bool,
+     *     ...<string, mixed>
+     * }|null $options
      *
      * @mago-expect analysis:unused-parameter
      */
