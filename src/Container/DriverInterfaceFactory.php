@@ -25,6 +25,16 @@ final class DriverInterfaceFactory
      *     options?: array{buffer_results?: bool},
      *     ...<string, mixed>
      * }|null $options
+     * @phpstan-param array{
+     *     connection?: array<string, mixed>,
+     *     options?: array{buffer_results?: bool},
+     *     ...<string, mixed>
+     * }|null $options
+     * @psalm-param array{
+     *     connection?: array<string, mixed>,
+     *     options?: array{buffer_results?: bool},
+     *     ...<string, mixed>
+     * }|null $options
      *
      * @throws \Laminas\ServiceManager\Exception\ExceptionInterface
      * @throws \Psr\Container\ContainerExceptionInterface

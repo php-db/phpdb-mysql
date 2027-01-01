@@ -16,12 +16,18 @@ use PhpDb\Exception\ExceptionInterface as PhpDbExceptionInterface;
 use function array_diff_key;
 use function implode;
 use function is_array;
+use function is_bool;
 use function is_int;
 use function is_string;
 use function preg_match;
 use function sprintf;
 use function strtolower;
 
+/**
+ * @phpstan-import-type PdoDriverOptions from AbstractPdoConnection
+ * @psalm-import-type PdoDriverOptions from AbstractPdoConnection
+ * @import-type PdoDriverOptions from AbstractPdoConnection
+ */
 final class Connection extends AbstractPdoConnection
 {
     // @mago-expect analysis:write-only-property - read by the parent's final AbstractPdoConnection::getDsn()
@@ -34,6 +40,8 @@ final class Connection extends AbstractPdoConnection
      * Constructor
      *
      * @param array<string, mixed>|PDO $connectionParameters
+     * @phpstan-param array<string, mixed>|PDO $connectionParameters
+     * @psalm-param array<string, mixed>|PDO $connectionParameters
      *
      * @throws Exception\InvalidArgumentException
      * @throws PDOException When the driver name cannot be read from the resource.
@@ -87,11 +95,9 @@ final class Connection extends AbstractPdoConnection
                 'unix_socket'                        => $unixSocket = (string) $value,
                 'version'                            => $version = (string) $value,
                 // todo(@tyrsson): should we suppport sslmode for pdo pgsql?
-                'driver_options' => (static function (&$options, $value): void {
-                    $value   = (array) $value;
-                    $options = array_diff_key($options, $value) + $value;
-                })($options, $value),
-                default          => $options[$key] = $value,
+                'driver_options' => $options = $this->mergeDriverOptions($options, $value),
+                // Unknown connection parameters are ignored; PDO options must use driver_options.
+                default => null,
             };
         }
         unset($result);
@@ -203,5 +209,52 @@ final class Connection extends AbstractPdoConnection
         }
 
         return $value;
+    }
+
+    /**
+     * @param PdoDriverOptions $options
+     * @phpstan-param PdoDriverOptions $options
+     * @psalm-param PdoDriverOptions $options
+     * @return PdoDriverOptions
+     * @phpstan-return PdoDriverOptions
+     * @psalm-return PdoDriverOptions
+     * @throws Exception\InvalidConnectionParametersException
+     */
+    private function mergeDriverOptions(array $options, mixed $driverOptions): array
+    {
+        if (! is_array($driverOptions)) {
+            throw new Exception\InvalidConnectionParametersException(
+                'The driver_options connection parameter must be an array',
+                $this->connectionParameters,
+            );
+        }
+
+        $validated = [];
+        foreach ($driverOptions as $key => $value) {
+            if (! is_int($key)) {
+                throw new Exception\InvalidConnectionParametersException(
+                    'The driver_options connection parameter must be keyed by integer PDO attribute constants',
+                    $this->connectionParameters,
+                );
+            }
+
+            if (is_string($value) && '' === $value) {
+                throw new Exception\InvalidConnectionParametersException(
+                    'The driver_options connection parameter values must be bool, int, or non-empty-string',
+                    $this->connectionParameters,
+                );
+            }
+
+            if (! is_string($value) && ! is_bool($value) && ! is_int($value)) {
+                throw new Exception\InvalidConnectionParametersException(
+                    'The driver_options connection parameter values must be bool, int, or non-empty-string',
+                    $this->connectionParameters,
+                );
+            }
+
+            $validated[$key] = $value;
+        }
+
+        return array_diff_key($options, $validated) + $validated;
     }
 }

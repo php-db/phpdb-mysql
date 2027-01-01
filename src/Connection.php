@@ -24,10 +24,25 @@ use function is_array;
 use function is_bool;
 use function is_int;
 use function is_string;
+use function preg_match;
 use function strtoupper;
 
 use const MYSQLI_CLIENT_SSL;
 use const MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
+use const MYSQLI_INIT_COMMAND;
+use const MYSQLI_OPT_CAN_HANDLE_EXPIRED_PASSWORDS;
+use const MYSQLI_OPT_CONNECT_TIMEOUT;
+use const MYSQLI_OPT_INT_AND_FLOAT_NATIVE;
+use const MYSQLI_OPT_LOAD_DATA_LOCAL_DIR;
+use const MYSQLI_OPT_LOCAL_INFILE;
+use const MYSQLI_OPT_NET_CMD_BUFFER_SIZE;
+use const MYSQLI_OPT_NET_READ_BUFFER_SIZE;
+use const MYSQLI_OPT_READ_TIMEOUT;
+use const MYSQLI_OPT_SSL_VERIFY_SERVER_CERT;
+use const MYSQLI_READ_DEFAULT_FILE;
+use const MYSQLI_READ_DEFAULT_GROUP;
+use const MYSQLI_SERVER_PUBLIC_KEY;
+use const MYSQLI_SET_CHARSET_NAME;
 
 /**
  * @api
@@ -111,6 +126,9 @@ class Connection extends AbstractConnection implements DriverAwareInterface
 
         $p = $this->connectionParameters;
 
+        // validated up front so an invalid charset fails before a socket is opened
+        $charset = $this->resolveCharset($p);
+
         // given a list of key names, test for existence in $p
         /** @var string[] $names */
         $findParameterValue = static function (array $names) use ($p): ?string {
@@ -134,15 +152,21 @@ class Connection extends AbstractConnection implements DriverAwareInterface
 
         // phpcs:ignore WebimpressCodingStandard.NamingConventions.ValidVariableName.NotCamelCaps
         $useSSL     = $p['use_ssl'] ?? 0;
-        $clientKey  = $p['client_key'] ?? '';
-        $clientCert = $p['client_cert'] ?? '';
-        $caCert     = $p['ca_cert'] ?? '';
-        $caPath     = $p['ca_path'] ?? '';
-        $cipher     = $p['cipher'] ?? '';
+        $clientKey  = (string) ($p['client_key'] ?? '');
+        $clientCert = (string) ($p['client_cert'] ?? '');
+        $caCert     = (string) ($p['ca_cert'] ?? '');
+        $caPath     = (string) ($p['ca_path'] ?? '');
+        $cipher     = (string) ($p['cipher'] ?? '');
 
         $resource       = $this->createResource();
         $this->resource = $resource;
 
+        // MYSQLI_INIT_COMMAND runs during the handshake, i.e. before set_charset() below, so a
+        // `SET NAMES` / `SET CHARACTER SET` command in it leaves the server charset out of step
+        // with the client library charset state that escaping relies on. The `charset` connection
+        // parameter is the charset-aware path.
+        // todo(@tyrsson): raise with Simon whether MYSQLI_INIT_COMMAND should be rejected when it
+        //                  contains a `SET NAMES` / `SET CHARACTER SET` command.
         foreach ($this->resolveDriverOptions($p) as $option => $value) {
             $resource->options($option, $value);
         }
@@ -176,8 +200,10 @@ class Connection extends AbstractConnection implements DriverAwareInterface
             );
         }
 
-        if ('' !== ($p['charset'] ?? '')) {
-            $resource->set_charset($p['charset']);
+        if (null !== $charset) {
+            // set_charset() must not be replaced with a `SET NAMES` query: only the former updates
+            // the client library's charset state, which is what escaping relies on.
+            $resource->set_charset($charset);
         }
 
         return $this;
@@ -336,8 +362,41 @@ class Connection extends AbstractConnection implements DriverAwareInterface
     }
 
     /**
+     * Validate the `charset` connection parameter.
+     *
      * @param array<string, mixed> $p
+     * @phpstan-param array<string, mixed> $p
+     * @psalm-param array<string, mixed> $p
+     * @return string|null
+     * @phpstan-return string|null
+     * @psalm-return string|null
+     * @throws Exception\InvalidConnectionParametersException
+     */
+    private function resolveCharset(array $p): ?string
+    {
+        $charset = $p['charset'] ?? null;
+
+        if (! is_string($charset) || '' === $charset) {
+            return null;
+        }
+
+        if (preg_match('/\A[A-Za-z0-9_]{1,64}\z/', $charset) !== 1) {
+            throw new Exception\InvalidConnectionParametersException(
+                'The "charset" connection parameter contains invalid characters',
+                $this->connectionParameters,
+            );
+        }
+
+        return $charset;
+    }
+
+    /**
+     * @param array<string, mixed> $p
+     * @phpstan-param array<string, mixed> $p
+     * @psalm-param array<string, mixed> $p
      * @return MysqliDriverOptions
+     * @phpstan-return MysqliDriverOptions
+     * @psalm-return MysqliDriverOptions
      * @throws InvalidArgumentException
      */
     private function resolveDriverOptions(array $p): array

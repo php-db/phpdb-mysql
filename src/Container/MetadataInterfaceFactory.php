@@ -27,10 +27,18 @@ final class MetadataInterfaceFactory
         string $requestedName,
         ?array $options = null,
     ): MetadataInterface&Metadata\Source {
-        /** @var class-string $adapterServiceName */
+        /**
+         * @var class-string $adapterServiceName
+         * @phpstan-var class-string $adapterServiceName
+         * @psalm-var class-string $adapterServiceName
+         */
         $adapterServiceName = $options[self::ADAPTER_SERVICE_NAME] ?? AdapterInterface::class;
 
-        /** @var AdapterInterface&SchemaAwareInterface $adapterService */
+        /**
+         * @var AdapterInterface&SchemaAwareInterface $adapterService
+         * @phpstan-var AdapterInterface&SchemaAwareInterface $adapterService
+         * @psalm-var AdapterInterface&SchemaAwareInterface $adapterService
+         */
         $adapterService = $container->get($adapterServiceName);
 
         return new Metadata\Source($adapterService);
