@@ -115,36 +115,6 @@ message = "Assigning `nonnull` type to a variable may lead to unexpected behavio
 count = 1
 
 [[issues]]
-file = "src/Container/DriverInterfaceFactory.php"
-code = "mixed-argument"
-message = 'Invalid argument type for argument #2 of `Laminas\ServiceManager\ServiceManager::build`: expected `array<array-key, mixed>|null`, but found `nonnull`.'
-count = 1
-
-[[issues]]
-file = "src/Container/MetadataInterfaceFactory.php"
-code = "missing-constant-type"
-message = "Class constant `ADAPTER_SERVICE_NAME` is missing a type hint."
-count = 1
-
-[[issues]]
-file = "src/Container/MetadataInterfaceFactory.php"
-code = "mixed-argument"
-message = 'Invalid argument type for argument #1 of `PhpDb\Metadata\Source\AbstractSource::__construct`: expected `PhpDb\Adapter\AdapterInterface&PhpDb\Adapter\SchemaAwareInterface`, but found `mixed`.'
-count = 1
-
-[[issues]]
-file = "src/Container/MetadataInterfaceFactory.php"
-code = "mixed-argument"
-message = 'Invalid argument type for argument #1 of `Psr\Container\ContainerInterface::get`: expected `string`, but found `nonnull`.'
-count = 1
-
-[[issues]]
-file = "src/Container/MetadataInterfaceFactory.php"
-code = "mixed-assignment"
-message = "Assigning `nonnull` type to a variable may lead to unexpected behavior."
-count = 1
-
-[[issues]]
 file = "src/Container/PdoConnectionInterfaceFactory.php"
 code = "less-specific-argument"
 message = 'Argument type mismatch for argument #1 of `PhpDb\Mysql\Pdo\Connection::__construct`: expected `PDO|array<string, mixed>`, but provided type `non-empty-array<array-key, mixed>` is less specific.'

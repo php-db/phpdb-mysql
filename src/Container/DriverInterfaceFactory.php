@@ -20,7 +20,11 @@ use function array_key_exists;
 final class DriverInterfaceFactory
 {
     /**
-     * @param array<string, mixed>|null $options
+     * @param array{
+     *     connection?: array<string, mixed>,
+     *     options?: array{buffer_results?: bool},
+     *     ...<string, mixed>
+     * }|null $options
      *
      * @throws \Laminas\ServiceManager\Exception\ExceptionInterface
      * @throws \Psr\Container\ContainerExceptionInterface
