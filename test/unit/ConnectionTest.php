@@ -7,6 +7,7 @@ namespace PhpDbTest\Mysql;
 use Exception;
 use mysqli;
 use Override;
+use PhpDb\Adapter\Exception\InvalidArgumentException;
 use PhpDb\Adapter\Exception\InvalidConnectionParametersException;
 use PhpDb\Adapter\Exception\RuntimeException;
 use PhpDb\Mysql\Connection;
@@ -25,6 +26,7 @@ use function str_repeat;
 
 use const MYSQLI_CLIENT_SSL;
 use const MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
+use const MYSQLI_OPT_LOCAL_INFILE;
 
 #[RequiresPhpExtension('mysqli')]
 #[CoversMethod(Connection::class, 'setDriver')]
@@ -32,6 +34,7 @@ use const MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
 #[CoversMethod(Connection::class, 'execute')]
 #[CoversMethod(Connection::class, 'rollback')]
 #[CoversMethod(Connection::class, 'resolveCharset')]
+#[CoversMethod(Connection::class, 'resolveDriverOptions')]
 final class ConnectionTest extends TestCase
 {
     // fake test-only credential, not a real secret
@@ -72,6 +75,30 @@ final class ConnectionTest extends TestCase
     }
 
     #[Test]
+    public function booleanDriverOptionValueIsCastToInteger(): void
+    {
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->once())
+            ->method('options')
+            ->with(MYSQLI_OPT_LOCAL_INFILE, 1);
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'       => 'localhost',
+                'username'       => 'superuser',
+                'password'       => self::TEST_PASSWORD,
+                'database'       => 'main',
+                'port'           => 123,
+                'driver_options' => ['MYSQLI_OPT_LOCAL_INFILE' => true],
+            ],
+        );
+
+        $connection->connect();
+    }
+
+    #[Test]
     public function connectionFails(): void
     {
         $mysqli = $this->getMockBuilder(mysqli::class)->getMock();
@@ -85,6 +112,61 @@ final class ConnectionTest extends TestCase
         $this->expectExceptionMessage(
             'Exception::__construct(): Argument #1 ($message) must be of type string, null given',
         );
+        $connection->connect();
+    }
+
+    #[Test]
+    public function driverOptionNameResolvingToNonIntegerConstantIsIgnored(): void
+    {
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->never())->method('options');
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'       => 'localhost',
+                'username'       => 'superuser',
+                'password'       => self::TEST_PASSWORD,
+                'database'       => 'main',
+                'port'           => 123,
+                'driver_options' => ['PHP_VERSION' => 1],
+            ],
+        );
+
+        $connection->connect();
+    }
+
+    #[Test]
+    public function driverOptionsNotAnArrayThrows(): void
+    {
+        $connection = new Connection(['driver_options' => 'not-an-array']);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('The driver_options connection parameter must be an array');
+
+        $connection->connect();
+    }
+
+    #[Test]
+    public function driverOptionWithUnsupportedValueTypeIsIgnored(): void
+    {
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->never())->method('options');
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'       => 'localhost',
+                'username'       => 'superuser',
+                'password'       => self::TEST_PASSWORD,
+                'database'       => 'main',
+                'port'           => 123,
+                'driver_options' => ['MYSQLI_OPT_LOCAL_INFILE' => ['nested']],
+            ],
+        );
+
         $connection->connect();
     }
 

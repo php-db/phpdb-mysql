@@ -23,9 +23,23 @@ use function sprintf;
 #[CoversMethod(Connection::class, 'getDsnParameter')]
 #[CoversMethod(Connection::class, 'getCurrentSchema')]
 #[CoversMethod(Connection::class, 'getLastGeneratedValue')]
+#[CoversMethod(Connection::class, 'mergeDriverOptions')]
 final class ConnectionTest extends TestCase
 {
     protected Connection $connection;
+
+    /** @return array<string, array{mixed, string}> */
+    public static function invalidDriverOptionsProvider(): array
+    {
+        return [
+            'not an array'       => ['not-an-array', 'must be an array'],
+            'string key'         => [['ATTR_CASE' => PDO::CASE_UPPER], 'keyed by integer PDO attribute constants'],
+            'empty string value' => [[PDO::ATTR_CASE => ''], 'values must be bool, int, or non-empty-string'],
+            'array value'        => [[PDO::ATTR_CASE => ['nested']], 'values must be bool, int, or non-empty-string'],
+            'float value'        => [[PDO::ATTR_CASE => 1.5], 'values must be bool, int, or non-empty-string'],
+            'null value'         => [[PDO::ATTR_CASE => null], 'values must be bool, int, or non-empty-string'],
+        ];
+    }
 
     /** @return array<string, array{string, string, string}> */
     public static function unsafeDsnParameterProvider(): array
@@ -66,6 +80,38 @@ final class ConnectionTest extends TestCase
         static::assertStringContainsString('port=3306', $responseString);
         static::assertStringContainsString('unix_socket=/var/run/mysqld/mysqld.sock', $responseString);
         static::assertStringContainsString('version=5.7', $responseString);
+    }
+
+    #[Test]
+    public function connectAcceptsValidDriverOptions(): void
+    {
+        $connection = new Connection([
+            'dsn'            => 'mysql:host=127.0.0.1;port=1',
+            'driver_options' => [
+                PDO::ATTR_TIMEOUT    => 1,
+                PDO::ATTR_PERSISTENT => false,
+            ],
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Connect Error');
+
+        $connection->connect();
+    }
+
+    #[Test]
+    #[DataProvider('invalidDriverOptionsProvider')]
+    public function connectRejectsInvalidDriverOptions(mixed $driverOptions, string $expectedMessage): void
+    {
+        $connection = new Connection([
+            'dsn'            => 'mysql:host=127.0.0.1;port=1',
+            'driver_options' => $driverOptions,
+        ]);
+
+        $this->expectException(InvalidConnectionParametersException::class);
+        $this->expectExceptionMessage($expectedMessage);
+
+        $connection->connect();
     }
 
     #[Test]
