@@ -236,11 +236,10 @@ class Connection extends AbstractConnection implements DriverAwareInterface
         }
 
         $r = $result->fetch_row();
-        // @codeCoverageIgnoreStart
+
         if (false === $r) {
             throw new Exception\RuntimeException($resource->error);
         }
-        // @codeCoverageIgnoreEnd
 
         /** @var array{0: string|null}|null $r */
         if (null === $r || null === $r[0]) {
