@@ -31,30 +31,6 @@ message = "Argument #1 of method `Exception::__construct` is possibly `null`, bu
 count = 1
 
 [[issues]]
-file = "src/Container/ConnectionInterfaceFactory.php"
-code = "less-specific-argument"
-message = 'Argument type mismatch for argument #1 of `PhpDb\Mysql\Connection::__construct`: expected `array<string, mixed>|mysqli|null`, but provided type `non-empty-array<array-key, mixed>` is less specific.'
-count = 1
-
-[[issues]]
-file = "src/Container/ConnectionInterfaceFactory.php"
-code = "mixed-assignment"
-message = "Assigning `nonnull` type to a variable may lead to unexpected behavior."
-count = 1
-
-[[issues]]
-file = "src/Container/PdoConnectionInterfaceFactory.php"
-code = "less-specific-argument"
-message = 'Argument type mismatch for argument #1 of `PhpDb\Mysql\Pdo\Connection::__construct`: expected `PDO|array<string, mixed>`, but provided type `non-empty-array<array-key, mixed>` is less specific.'
-count = 1
-
-[[issues]]
-file = "src/Container/PdoConnectionInterfaceFactory.php"
-code = "mixed-assignment"
-message = "Assigning `nonnull` type to a variable may lead to unexpected behavior."
-count = 1
-
-[[issues]]
 file = "src/Container/PdoStatementFactory.php"
 code = "possibly-null-argument"
 message = 'Argument #1 of method `PhpDb\Adapter\Driver\Pdo\Statement::__construct` is possibly `null`, but parameter type `array<array-key, mixed>` does not accept it.'

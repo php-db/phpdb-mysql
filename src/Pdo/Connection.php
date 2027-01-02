@@ -21,12 +21,17 @@ use function is_int;
 use function is_string;
 use function preg_match;
 use function sprintf;
+use function str_contains;
 use function strtolower;
 
 /**
  * @phpstan-import-type PdoDriverOptions from AbstractPdoConnection
  * @psalm-import-type PdoDriverOptions from AbstractPdoConnection
  * @import-type PdoDriverOptions from AbstractPdoConnection
+ *
+ * @import-type ConnectionParameters from ConnectionInterface
+ * @phpstan-import-type ConnectionParameters from ConnectionInterface
+ * @psalm-import-type ConnectionParameters from ConnectionInterface
  */
 final class Connection extends AbstractPdoConnection
 {
@@ -39,9 +44,9 @@ final class Connection extends AbstractPdoConnection
     /**
      * Constructor
      *
-     * @param array<string, mixed>|PDO $connectionParameters
-     * @phpstan-param array<string, mixed>|PDO $connectionParameters
-     * @psalm-param array<string, mixed>|PDO $connectionParameters
+     * @param ConnectionParameters|PDO $connectionParameters
+     * @phpstan-param ConnectionParameters|PDO $connectionParameters
+     * @psalm-param ConnectionParameters|PDO $connectionParameters
      *
      * @throws Exception\InvalidArgumentException
      * @throws PDOException When the driver name cannot be read from the resource.
@@ -84,6 +89,10 @@ final class Connection extends AbstractPdoConnection
         $options    = [];
 
         foreach ($this->connectionParameters as $key => $value) {
+            if (! is_string($key)) {
+                continue;
+            }
+
             $result = match (strtolower($key)) {
                 'dsn'                                => $dsn = (string) $value,
                 'user', 'username'                   => $username = (string) $value,
@@ -132,7 +141,7 @@ final class Connection extends AbstractPdoConnection
             $dsn = 'mysql:' . implode(';', $dsn);
         }
 
-        $this->dsn = $dsn;
+        $this->dsn = $this->validateDsn($dsn);
 
         try {
             $this->resource = new PDO($dsn, $username, $password, $options);
@@ -188,6 +197,24 @@ final class Connection extends AbstractPdoConnection
         }
 
         return false;
+    }
+
+    /**
+     * {@inheritDoc}
+     *
+     * @throws Exception\InvalidConnectionParametersException
+     */
+    #[Override]
+    public function validateDsn(string $dsn): string
+    {
+        if (! str_contains(strtolower($dsn), 'mysql:')) {
+            throw new Exception\InvalidConnectionParametersException(
+                'The "dsn" connection parameter must use the "mysql:" scheme',
+                $this->connectionParameters,
+            );
+        }
+
+        return $dsn;
     }
 
     /**
