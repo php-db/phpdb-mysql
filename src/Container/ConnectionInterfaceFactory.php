@@ -10,12 +10,15 @@ use PhpDb\Exception\ExceptionInterface as PhpDbExceptionInterface;
 use PhpDb\Mysql\Connection;
 use Psr\Container\ContainerInterface;
 
-use function is_array;
-
+/**
+ * @import-type MysqliConnectionParameters from Connection
+ * @phpstan-import-type MysqliConnectionParameters from Connection
+ * @psalm-import-type MysqliConnectionParameters from Connection
+ */
 final class ConnectionInterfaceFactory
 {
     /**
-     * @param array<string, mixed>|null $options
+     * @param array{connection?: MysqliConnectionParameters, ...<array-key, mixed>}|null $options
      *
      * @throws PhpDbExceptionInterface
      *
@@ -27,10 +30,11 @@ final class ConnectionInterfaceFactory
         ?array $options = null,
     ): ConnectionInterface&Connection {
         $conn = $options['connection'] ?? [];
-        if (! is_array($conn) || [] === $conn) {
+
+        if ([] === $conn) {
             throw new InvalidConnectionParametersException(
                 'Connection configuration must be an array of parameters passed via $options["connection"]',
-                is_array($conn) ? $conn : [],
+                $conn,
             );
         }
 
