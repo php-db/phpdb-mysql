@@ -24,6 +24,7 @@ use function sprintf;
 #[CoversMethod(Connection::class, 'getCurrentSchema')]
 #[CoversMethod(Connection::class, 'getLastGeneratedValue')]
 #[CoversMethod(Connection::class, 'mergeDriverOptions')]
+#[CoversMethod(Connection::class, 'validateDsn')]
 final class ConnectionTest extends TestCase
 {
     protected Connection $connection;
@@ -91,6 +92,22 @@ final class ConnectionTest extends TestCase
                 PDO::ATTR_TIMEOUT    => 1,
                 PDO::ATTR_PERSISTENT => false,
             ],
+        ]);
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Connect Error');
+
+        $connection->connect();
+    }
+
+    #[Test]
+    public function connectIgnoresConnectionParametersWithNonStringKeys(): void
+    {
+        $connection = new Connection([
+            0        => 'ignored',
+            'host'   => '127.0.0.1',
+            'port'   => 1,
+            'dbname' => 'foo',
         ]);
 
         $this->expectException(RuntimeException::class);
@@ -220,6 +237,28 @@ final class ConnectionTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
         $this->connection->getResource();
+    }
+
+    #[Test]
+    public function validateDsnAcceptsMysqlScheme(): void
+    {
+        $connection = new Connection([]);
+
+        static::assertSame(
+            'mysql:host=127.0.0.1;dbname=foo',
+            $connection->validateDsn('mysql:host=127.0.0.1;dbname=foo'),
+        );
+    }
+
+    #[Test]
+    public function validateDsnRejectsDsnWithoutMysqlScheme(): void
+    {
+        $connection = new Connection([]);
+
+        $this->expectException(InvalidConnectionParametersException::class);
+        $this->expectExceptionMessage('The "dsn" connection parameter must use the "mysql:" scheme');
+
+        $connection->validateDsn('pgsql:host=127.0.0.1');
     }
 
     /**
