@@ -50,10 +50,16 @@ use const MYSQLI_SET_CHARSET_NAME;
  *
  * @phpstan-type MysqliDriverOptionKey = MYSQLI_OPT_CONNECT_TIMEOUT|MYSQLI_INIT_COMMAND|MYSQLI_READ_DEFAULT_FILE|MYSQLI_READ_DEFAULT_GROUP|MYSQLI_SET_CHARSET_NAME|MYSQLI_OPT_LOCAL_INFILE|MYSQLI_OPT_READ_TIMEOUT|MYSQLI_OPT_SSL_VERIFY_SERVER_CERT|MYSQLI_SERVER_PUBLIC_KEY|MYSQLI_OPT_CAN_HANDLE_EXPIRED_PASSWORDS|MYSQLI_OPT_LOAD_DATA_LOCAL_DIR|MYSQLI_OPT_INT_AND_FLOAT_NATIVE|MYSQLI_OPT_NET_CMD_BUFFER_SIZE|MYSQLI_OPT_NET_READ_BUFFER_SIZE
  * @psalm-type MysqliDriverOptionKey = MYSQLI_OPT_CONNECT_TIMEOUT|MYSQLI_INIT_COMMAND|MYSQLI_READ_DEFAULT_FILE|MYSQLI_READ_DEFAULT_GROUP|MYSQLI_SET_CHARSET_NAME|MYSQLI_OPT_LOCAL_INFILE|MYSQLI_OPT_READ_TIMEOUT|MYSQLI_OPT_SSL_VERIFY_SERVER_CERT|MYSQLI_SERVER_PUBLIC_KEY|MYSQLI_OPT_CAN_HANDLE_EXPIRED_PASSWORDS|MYSQLI_OPT_LOAD_DATA_LOCAL_DIR|MYSQLI_OPT_INT_AND_FLOAT_NATIVE|MYSQLI_OPT_NET_CMD_BUFFER_SIZE|MYSQLI_OPT_NET_READ_BUFFER_SIZE
- * @type MysqliDriverOptionKey = MYSQLI_OPT_CONNECT_TIMEOUT|MYSQLI_INIT_COMMAND|MYSQLI_READ_DEFAULT_FILE|MYSQLI_READ_DEFAULT_GROUP|MYSQLI_SET_CHARSET_NAME|MYSQLI_OPT_LOCAL_INFILE|MYSQLI_OPT_READ_TIMEOUT|MYSQLI_OPT_SSL_VERIFY_SERVER_CERT|MYSQLI_SERVER_PUBLIC_KEY|MYSQLI_OPT_CAN_HANDLE_EXPIRED_PASSWORDS|MYSQLI_OPT_LOAD_DATA_LOCAL_DIR|MYSQLI_OPT_INT_AND_FLOAT_NATIVE|MYSQLI_OPT_NET_CMD_BUFFER_SIZE|MYSQLI_OPT_NET_READ_BUFFER_SIZE
- * @phpstan-type MysqliDriverOptions = array<MysqliDriverOptionKey, int|string>
- * @psalm-type MysqliDriverOptions = array<MysqliDriverOptionKey, int|string>
- * @type MysqliDriverOptions = array<MysqliDriverOptionKey, int|string>
+ * @type MysqliDriverOptionKey = MYSQLI_OPT_*|MYSQLI_INIT_COMMAND|MYSQLI_READ_DEFAULT_FILE|MYSQLI_READ_DEFAULT_GROUP|MYSQLI_SET_CHARSET_NAME|MYSQLI_SERVER_PUBLIC_KEY
+ * @phpstan-type MysqliDriverOptions = array<MysqliDriverOptionKey|non-empty-string, bool|float|int|string|null>
+ * @psalm-type MysqliDriverOptions = array<MysqliDriverOptionKey|non-empty-string, bool|float|int|string|null>
+ * @type MysqliDriverOptions = array<MysqliDriverOptionKey|non-empty-string, bool|float|int|string|null>
+ * @phpstan-type MysqliResolvedDriverOptions = array<MysqliDriverOptionKey, int|string>
+ * @psalm-type MysqliResolvedDriverOptions = array<MysqliDriverOptionKey, int|string>
+ * @type MysqliResolvedDriverOptions = array<MysqliDriverOptionKey, int|string>
+ * @phpstan-type MysqliConnectionParameters = array{hostname?: string, host?: string, username?: string, user?: string, password?: string, passwd?: string, pw?: string, database?: string, dbname?: string, db?: string, schema?: string, port?: int|string, socket?: string, use_ssl?: bool|int, client_key?: string, client_cert?: string, ca_cert?: string, ca_path?: string, cipher?: string, charset?: string, driver_options?: MysqliDriverOptions}
+ * @psalm-type MysqliConnectionParameters = array{hostname?: string, host?: string, username?: string, user?: string, password?: string, passwd?: string, pw?: string, database?: string, dbname?: string, db?: string, schema?: string, port?: int|string, socket?: string, use_ssl?: bool|int, client_key?: string, client_cert?: string, ca_cert?: string, ca_path?: string, cipher?: string, charset?: string, driver_options?: MysqliDriverOptions}
+ * @type MysqliConnectionParameters = array{hostname?: string, host?: string, username?: string, user?: string, password?: string, passwd?: string, pw?: string, database?: string, dbname?: string, db?: string, schema?: string, port?: int|string, socket?: string, use_ssl?: bool|int, client_key?: string, client_cert?: string, ca_cert?: string, ca_path?: string, cipher?: string, charset?: string, driver_options?: MysqliDriverOptions}
  */
 class Connection extends AbstractConnection implements DriverAwareInterface
 {
@@ -124,39 +130,44 @@ class Connection extends AbstractConnection implements DriverAwareInterface
             return $this;
         }
 
+        /** @var MysqliConnectionParameters $p */
         $p = $this->connectionParameters;
 
         // validated up front so an invalid charset fails before a socket is opened
         $charset = $this->resolveCharset($p);
 
-        // given a list of key names, test for existence in $p
-        /** @var string[] $names */
+        /**
+         * Given a list of key names, test for existence in $p.
+         *
+         * @param string[] $names
+         * @phpstan-param string[] $names
+         * @psalm-param string[] $names
+         */
         $findParameterValue = static function (array $names) use ($p): ?string {
             foreach ($names as $name) {
-                if (null !== ($p[$name] ?? null)) {
-                    return $p[$name];
+                $value = $p[$name] ?? null;
+                if (is_string($value)) {
+                    return $value;
                 }
             }
 
             return null;
         };
 
-        /** @var string|null $hostname */
         $hostname = $findParameterValue(['hostname', 'host']);
         $username = $findParameterValue(['username', 'user']);
         $password = $findParameterValue(['password', 'passwd', 'pw']);
         $database = $findParameterValue(['database', 'dbname', 'db', 'schema']);
         $port     = null === ($p['port'] ?? null) ? null : (int) $p['port'];
-        /** @var string|null $socket */
-        $socket = $p['socket'] ?? null;
+        $socket   = $p['socket'] ?? null;
 
         // phpcs:ignore WebimpressCodingStandard.NamingConventions.ValidVariableName.NotCamelCaps
         $useSSL     = $p['use_ssl'] ?? 0;
-        $clientKey  = (string) ($p['client_key'] ?? '');
-        $clientCert = (string) ($p['client_cert'] ?? '');
-        $caCert     = (string) ($p['ca_cert'] ?? '');
-        $caPath     = (string) ($p['ca_path'] ?? '');
-        $cipher     = (string) ($p['cipher'] ?? '');
+        $clientKey  = $p['client_key'] ?? '';
+        $clientCert = $p['client_cert'] ?? '';
+        $caCert     = $p['ca_cert'] ?? '';
+        $caPath     = $p['ca_path'] ?? '';
+        $cipher     = $p['cipher'] ?? '';
 
         $resource       = $this->createResource();
         $this->resource = $resource;
@@ -364,9 +375,9 @@ class Connection extends AbstractConnection implements DriverAwareInterface
     /**
      * Validate the `charset` connection parameter.
      *
-     * @param array<string, mixed> $p
-     * @phpstan-param array<string, mixed> $p
-     * @psalm-param array<string, mixed> $p
+     * @param MysqliConnectionParameters $p
+     * @phpstan-param MysqliConnectionParameters $p
+     * @psalm-param MysqliConnectionParameters $p
      * @return string|null
      * @phpstan-return string|null
      * @psalm-return string|null
@@ -391,12 +402,12 @@ class Connection extends AbstractConnection implements DriverAwareInterface
     }
 
     /**
-     * @param array<string, mixed> $p
-     * @phpstan-param array<string, mixed> $p
-     * @psalm-param array<string, mixed> $p
-     * @return MysqliDriverOptions
-     * @phpstan-return MysqliDriverOptions
-     * @psalm-return MysqliDriverOptions
+     * @param MysqliConnectionParameters $p
+     * @phpstan-param MysqliConnectionParameters $p
+     * @psalm-param MysqliConnectionParameters $p
+     * @return MysqliResolvedDriverOptions
+     * @phpstan-return MysqliResolvedDriverOptions
+     * @psalm-return MysqliResolvedDriverOptions
      * @throws InvalidArgumentException
      */
     private function resolveDriverOptions(array $p): array
@@ -405,6 +416,7 @@ class Connection extends AbstractConnection implements DriverAwareInterface
             return [];
         }
 
+        // @mago-expect analysis:docblock-type-contradiction - driver_options reaches us from user configuration
         if (! is_array($p['driver_options'])) {
             throw new InvalidArgumentException('The driver_options connection parameter must be an array');
         }
@@ -416,11 +428,14 @@ class Connection extends AbstractConnection implements DriverAwareInterface
                 if (! defined($optionName)) {
                     continue;
                 }
-                $option = constant($optionName);
-            }
 
-            if (! is_int($option)) {
-                continue;
+                // @mago-expect analysis:mixed-assignment - constant() returns mixed; guarded by is_int() below
+                $constant = constant($optionName);
+                if (! is_int($constant)) {
+                    continue;
+                }
+
+                $option = $constant;
             }
 
             if (is_bool($value)) {
