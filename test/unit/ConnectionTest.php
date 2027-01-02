@@ -26,6 +26,7 @@ use function str_repeat;
 
 use const MYSQLI_CLIENT_SSL;
 use const MYSQLI_CLIENT_SSL_DONT_VERIFY_SERVER_CERT;
+use const MYSQLI_OPT_CONNECT_TIMEOUT;
 use const MYSQLI_OPT_LOCAL_INFILE;
 
 #[RequiresPhpExtension('mysqli')]
@@ -75,6 +76,44 @@ final class ConnectionTest extends TestCase
     }
 
     #[Test]
+    public function allValidDriverOptionsAreApplied(): void
+    {
+        $applied = [];
+
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->exactly(2))
+            ->method('options')
+            ->willReturnCallback(static function (int $option, int|string $value) use (&$applied): bool {
+                $applied[$option] = $value;
+
+                return true;
+            });
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'       => 'localhost',
+                'username'       => 'superuser',
+                'password'       => self::TEST_PASSWORD,
+                'database'       => 'main',
+                'port'           => 123,
+                'driver_options' => [
+                    'MYSQLI_OPT_LOCAL_INFILE'    => 1,
+                    'MYSQLI_OPT_CONNECT_TIMEOUT' => 5,
+                ],
+            ],
+        );
+
+        $connection->connect();
+
+        static::assertSame(
+            [MYSQLI_OPT_LOCAL_INFILE => 1, MYSQLI_OPT_CONNECT_TIMEOUT => 5],
+            $applied,
+        );
+    }
+
+    #[Test]
     public function booleanDriverOptionValueIsCastToInteger(): void
     {
         $mysqli = $this->createMockMysqli(0);
@@ -112,6 +151,30 @@ final class ConnectionTest extends TestCase
         $this->expectExceptionMessage(
             'Exception::__construct(): Argument #1 ($message) must be of type string, null given',
         );
+        $connection->connect();
+    }
+
+    #[Test]
+    public function driverOptionNameIsCaseInsensitive(): void
+    {
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->once())
+            ->method('options')
+            ->with(MYSQLI_OPT_LOCAL_INFILE, 1);
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'       => 'localhost',
+                'username'       => 'superuser',
+                'password'       => self::TEST_PASSWORD,
+                'database'       => 'main',
+                'port'           => 123,
+                'driver_options' => ['mysqli_opt_local_infile' => 1],
+            ],
+        );
+
         $connection->connect();
     }
 
@@ -207,6 +270,16 @@ final class ConnectionTest extends TestCase
     }
 
     #[Test]
+    public function nonIntegerDriverOptionConstantDoesNotSkipLaterOptions(): void
+    {
+        $this->assertDriverOptionAfterIgnoredEntry(
+            ['PHP_VERSION' => 1],
+            'MYSQLI_OPT_LOCAL_INFILE',
+            MYSQLI_OPT_LOCAL_INFILE,
+        );
+    }
+
+    #[Test]
     public function nonSecureConnection(): void
     {
         $mysqli = $this->createMockMysqli(0);
@@ -287,6 +360,67 @@ final class ConnectionTest extends TestCase
         );
 
         $connection->connect();
+    }
+
+    #[Test]
+    public function sslConnectionPassesCertificateParameters(): void
+    {
+        $mysqli = $this->getMockBuilder(mysqli::class)->getMock();
+        $mysqli->expects($this->once())
+            ->method('ssl_set')
+            ->with('client-key', 'client-cert', 'ca-cert', 'ca-path', 'cipher');
+        $mysqli->expects($this->once())
+            ->method('real_connect')
+            ->with(
+                $this->equalTo('localhost'),
+                $this->equalTo('superuser'),
+                $this->equalTo(self::TEST_PASSWORD),
+                $this->equalTo('main'),
+                $this->equalTo(123),
+                $this->equalTo(''),
+                $this->equalTo(MYSQLI_CLIENT_SSL),
+            )
+            ->willReturn(true);
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'    => 'localhost',
+                'username'    => 'superuser',
+                'password'    => self::TEST_PASSWORD,
+                'database'    => 'main',
+                'port'        => 123,
+                'use_ssl'     => true,
+                'client_key'  => 'client-key',
+                'client_cert' => 'client-cert',
+                'ca_cert'     => 'ca-cert',
+                'ca_path'     => 'ca-path',
+                'cipher'      => 'cipher',
+            ],
+        );
+
+        $connection->connect();
+    }
+
+    #[Test]
+    public function undefinedDriverOptionNameDoesNotSkipLaterOptions(): void
+    {
+        $this->assertDriverOptionAfterIgnoredEntry(
+            ['NOT_A_MYSQLI_OPTION' => 1],
+            'MYSQLI_OPT_LOCAL_INFILE',
+            MYSQLI_OPT_LOCAL_INFILE,
+        );
+    }
+
+    #[Test]
+    public function unsupportedDriverOptionValueDoesNotSkipLaterOptions(): void
+    {
+        $this->assertDriverOptionAfterIgnoredEntry(
+            ['MYSQLI_OPT_LOCAL_INFILE' => ['nested']],
+            'MYSQLI_OPT_CONNECT_TIMEOUT',
+            MYSQLI_OPT_CONNECT_TIMEOUT,
+        );
     }
 
     #[Test]
@@ -401,4 +535,34 @@ final class ConnectionTest extends TestCase
      * This method is called after a test is executed.
      */
     protected function tearDown(): void {}
+
+    /**
+     * Create a mock connection with an ignored driver_options entry ahead of a valid one,
+     * asserting the valid option is still applied.
+     */
+    private function assertDriverOptionAfterIgnoredEntry(
+        array $ignoredEntry,
+        string $validOptionName,
+        int $expectedOption,
+    ): void {
+        $mysqli = $this->createMockMysqli(0);
+        $mysqli->expects($this->once())
+            ->method('options')
+            ->with($expectedOption, 1);
+
+        /** @var Connection&MockObject $connection */
+        $connection = $this->createMockConnection(
+            $mysqli,
+            [
+                'hostname'       => 'localhost',
+                'username'       => 'superuser',
+                'password'       => self::TEST_PASSWORD,
+                'database'       => 'main',
+                'port'           => 123,
+                'driver_options' => $ignoredEntry + [$validOptionName => 1],
+            ],
+        );
+
+        $connection->connect();
+    }
 }
